@@ -1,0 +1,34 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>操作审计 · EcomPilot</title>
+<style>*{box-sizing:border-box}h1{margin:0}p,small{color:#64748b}section{background:white;border:1px solid #dee4ef;border-radius:16px;padding:20px}.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}button,input,select{padding:9px 13px;font:inherit;border-radius:9px;border:1px solid #dbe1ef;background:white;color:inherit;max-width:100%}button{cursor:pointer}button:disabled{opacity:.45}table{width:100%;text-align:left;border-collapse:collapse;font-size:13px;white-space:nowrap}td,th{padding:13px 10px;border-bottom:1px solid #edf0f6}th{background:#f5f7fb;color:#53617b}small{display:block}.badge{display:inline-block;padding:3px 9px;border-radius:8px;background:#dff6ed;color:#067656}.warn{background:#ffeadc;color:#ac4222}code{font-size:12px}#trace{width:295px}#summary{margin-right:auto}</style>
+<main><h1>操作审计</h1><p>管理员可见　·　记录登录、业务变更、导出与失败请求。点击请求编号可定位单条记录。</p>
+<section><form id=filters class=bar><input id=actor placeholder="精确用户名" maxlength=40><select id=state><option value="">全部结果</option><option value=ok>成功</option><option value=denied>认证或权限拒绝</option><option value=error>全部失败</option></select><input id=trace placeholder="请求编号" maxlength=32><button class=primary>查询</button><button type=reset>重置</button></form>
+<div style="overflow:auto;margin:20px 0"><table><thead><tr><th>时间</th><th>操作人</th><th>操作 / 对象</th><th>结果</th><th>耗时</th><th>请求编号</th></tr></thead><tbody id=records></tbody></table></div>
+<div class=bar><span id=summary role=status></span><button id=prev>上一页</button><button id=next>下一页</button></div></section></main>
+<script>
+const $=id=>document.getElementById(id)
+let cursors=[0],next,revision=0,query={}
+async function load(reset=false){
+ if(reset){cursors=[0];query={actor:$('actor').value.trim(),state:$('state').value,trace:$('trace').value.trim()}}
+ const n=++revision
+ try{
+ let r=await EP.api('/audit?'+new URLSearchParams({...query,before:cursors.at(-1)||''}))
+ if(n!==revision)return
+ next=r.next;$('records').replaceChildren()
+ for(let x of r.rows){
+ let row=$('records').insertRow()
+ function cell(text){let td=row.insertCell();td.textContent=text;return td}
+ function sub(td,text){let s=document.createElement('small');s.textContent=text;td.append(s)}
+ cell(new Date(x.stamp).toLocaleString());sub(cell(x.actor),({admin:'管理员',operator:'运营',viewer:'只读'})[x.role]||'未认证')
+ sub(cell(x.action),x.method+' '+x.target)
+ let tag=document.createElement('span');tag.className='badge'+(x.status>=400?' warn':'');tag.textContent=x.status+' · '+(x.status<400?'成功':x.status===403?'无权限':x.status===401?'未认证':'失败');cell('').append(tag)
+ cell(x.elapsed+' ms');let b=document.createElement('button');b.textContent=x.trace.slice(0,12)+'…';b.title=x.trace;b.onclick=()=>{$('trace').value=x.trace;load(true)};cell('').append(b)
+ }
+ $('summary').textContent='第 '+cursors.length+' 页 · '+r.rows.length+' 条';$('prev').disabled=cursors.length===1;$('next').disabled=!next
+ }catch(e){$('summary').textContent=e.message}
+}
+$('filters').onsubmit=e=>{e.preventDefault();load(true)}
+$('filters').onreset=()=>setTimeout(()=>load(true))
+$('prev').onclick=()=>{cursors.pop();load()}
+$('next').onclick=()=>{cursors.push(next);load()}
+load(true)
+</script></html>

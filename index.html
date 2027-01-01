@@ -1,0 +1,62 @@
+<!doctype html><meta charset=utf-8><title>EcomPilot · 商品工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#193443;font:15px/1.6 "Microsoft YaHei",sans-serif}aside{position:fixed;width:226px;background:#112e39;color:white;padding:26px;height:100vh;overflow:auto}main{margin-left:226px;padding:30px 5%;max-width:1300px}article,details{background:white;border:1px solid #dee6e9;border-radius:16px;padding:22px;margin-bottom:18px}input,textarea,select,button{font:inherit;padding:9px;border:1px solid #dae3e7;border-radius:8px;width:100%;margin:5px 0 12px;color:inherit}select{color:#123}button{cursor:pointer;background:#087969;color:white;width:auto;border:none;padding:10px 17px}button:hover{background:#0a9982}button:disabled{opacity:.5}textarea{height:165px}h2,h3{margin:0 0 14px}small,summary{color:#527483}summary{cursor:pointer}a{display:block;color:#cedfe6;text-decoration:none;padding:10px 0}a:hover{color:#73edbb}.row,#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}img{width:100%}header{position:sticky;top:0;background:#e0f3ec;padding:14px;z-index:2;border-radius:10px;white-space:pre-wrap}input[type=checkbox]{width:auto}b{color:#067763}aside small{color:#75dfbe}article{scroll-margin:90px}progress{accent-color:#088571;width:100%}
+</style>
+<aside><small>◈　ECOMPILOT / BR</small><h2>商品工作台</h2><select id=projects></select><button onclick="fresh()">＋ 新建项目</button><a href="#base">00　商品资料</a><nav></nav><a href="#out">↓　导出草稿</a></aside>
+<main><article>新版工作台在 <a style="color:blue" href="http://127.0.0.1:8766">8766 端口</a>。选择旧项目后，下载备份，再到新版导入。<button onclick="let a=document.createElement('a');a.download='project.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(d)]));a.click()">下载旧项目</button></article><small>SHOPEE　 /　 BRASIL　 /　 BRL</small><h1>新品上架与运营</h1>
+<header id=log>先检查资料，运行分析后再确认选品。</header>
+<article id=base><h3>商品资料</h3>葡语商品名<input id=name><textarea id=spec placeholder="每行一个参数，如 Potência:500W"></textarea>
+<div class=row><label>到岸成本<input id=cost type=number></label><label>售价<input id=price type=number></label><label>佣金 %<input id=fee type=number></label></div>
+产品照片（本地排版）<input type=file id=photo accept="image/jpeg,image/png">
+<label><input type=checkbox id=demo> 使用内置独立样例填补空报表，仅用于演示</label>
+<div class=row><label>市场 CSV<input id=f1 type=file></label><label>广告 CSV<input id=f6 type=file></label><label>已分类评论 CSV<input id=f7 type=file></label></div>
+<button onclick="go([1,2])">① 市场与定价</button> <button onclick="approve()">② 确认选品与价格，生成素材并分析报表</button>
+<br><small>默认离线模板。重新运行会覆盖对应节点，请先下载已有草稿。项目保存在当前浏览器。</small></article>
+<details><summary>模型配置 · 兼容 Chat Completions 与 Images Generations</summary>
+接口根地址<input id=url placeholder="https://…/v1">密钥（仅本页）<input type=password id=key>文本模型<input id=lm>图片模型（需支持 b64_json）<input id=im><label><input type=checkbox id=ai> 将商品资料与技能指令发送给所填服务生成文案、提示词和配音稿</label></details>
+<section></section><article id=out><button onclick="go([8,10])">重新质检并下载草稿 ZIP</button>　含检查结果，发布前需人工核对</article></main>
+<script>
+const $=x=>document.getElementById(x),keys='x market pricing copy prompts voice ads reviews qa'.split(' '),titles='x 市场分析 产品定价 商品文案 九图工作室 分镜配音 广告诊断 评论统计 素材质检'.split(' ')
+let db,d
+for(let i=1;i<=8;i++){
+document.querySelector('nav').innerHTML+='<a id="a'+i+'" href="#p'+i+'">0'+i+'　'+titles[i]+'</a>'
+document.querySelector('section').innerHTML+='<article id=p'+i+'><h3>0'+i+'　'+titles[i]+'</h3><div id=m'+i+'></div><textarea id='+keys[i]+'></textarea><button onclick="go(['+i+'])">单独运行</button> '+(i==4?'<button onclick="go([9])">照片排版 9 张</button> <button onclick="generate()">AI 逐张生成</button><div id=gallery></div>':'')+'</article>'
+}
+let openDB=indexedDB.open('ecompilot',1)
+openDB.onupgradeneeded=()=>openDB.result.createObjectStore('projects',{keyPath:'id'})
+openDB.onsuccess=()=>{db=openDB.result;let q=db.transaction('projects').objectStore('projects').getAll();q.onsuccess=()=>{for(let p of q.result)$('projects').add(new Option(p.name,p.id));q.result.length?show(q.result.find(p=>p.id==localStorage.last)||q.result[0]):fresh(true)}}
+$('projects').onchange=()=>{let q=db.transaction('projects').objectStore('projects').get($('projects').value);q.onsuccess=()=>show(q.result)}
+function fresh(sample=false){let p={id:crypto.randomUUID(),name:sample?'Patinete Elétrico 500W':'新商品',spec:sample?'Potência:500W':'',cost:935,price:2199,fee:14,demo:sample,pics:[]};$('projects').add(new Option(p.name,p.id));show(p);save();scrollTo(0,0)}
+let fields=['name','spec','cost','price','fee',...keys.slice(1)]
+function show(p){d=p;localStorage.last=p.id;$('projects').value=p.id;for(let k of fields)$(k).value=p[k]||'';$('demo').checked=p.demo;document.querySelectorAll('[type=file]').forEach(x=>x.value='');draw();$('log').textContent=p.demo?'演示项目 · 各报表来自不同样例':'项目已加载 · 已上传文件随项目保存'}
+function save(){for(let k of fields)d[k]=$(k).value;d.demo=$('demo').checked;$('projects').selectedOptions[0].text=d.name;db.transaction('projects','readwrite').objectStore('projects').put(d).onerror=()=>alert('保存失败，请检查浏览器空间')}
+fields.concat('demo').forEach(k=>$(k).onchange=()=>{if(['cost','price','fee'].includes(k))pricing.value='';save();draw()})
+function draw(){
+$('gallery').replaceChildren(...d.pics.map(p=>{let i=new Image;i.src='data:image/'+(p.startsWith('/9j')?'jpeg':'png')+';base64,'+p;return i}))
+for(let i=1;i<=8;i++)$('a'+i).textContent=(d[keys[i]]?.includes('跳过')?'– ':d[keys[i]]?'✓ ':'○ ')+titles[i]
+$('m2').replaceChildren()
+try{let p=JSON.parse(d.pricing.split('}')[0]+'}');$('m2').textContent='净利润 R$ '+p.net_margin+'　盈亏价 R$ '+p.break_even_price+'　净利率 '+(p.net_rate*100).toFixed(1)+'%';let bar=document.createElement('progress');bar.value=p.net_rate;$('m2').append(bar)}catch{}
+}
+async function api(step,extra={}){
+let payload={...d,step,photo:step==9?d.photo:null,pics:step==10?d.pics:step==8?d.pics.slice(0,1):[],csv:d['csv'+step],ai:$('ai').checked,...extra}
+for(let k of ['key','url','lm','im'])payload[k]=$(k).value
+let r=await(await fetch('/',{method:'POST',body:JSON.stringify(payload)})).json();if(r.error)throw Error(r.error);return r.data}
+function approve(){if(!d.pricing)return alert('请先执行定价');if(confirm('已审核市场和定价？继续将覆盖素材草稿。'))go([3,4,5,6,7,8])}
+function generate(){if(confirm('将发送提示词，最多调用 9 次付费文生图接口，替换现有图片。继续？'))go([11])}
+async function go(list){
+save();if(d.copy&&list.some(i=>[3,4,5,9,11].includes(i))){let p={...d,id:crypto.randomUUID(),name:d.name.split(' · 快照')[0]+' · 快照 '+new Date().toLocaleString()};db.transaction('projects','readwrite').objectStore('projects').put(p);projects.add(new Option(p.name,p.id))}let controls=document.querySelectorAll('button,input,select,textarea');controls.forEach(x=>x.disabled=true)
+try{
+for(let i of [1,6,7])if($('f'+i).files.length)d['csv'+i]=await $('f'+i).files[0].text()
+if($('photo').files.length)d.photo=await new Promise((ok,no)=>{let r=new FileReader;r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL($('photo').files[0])})
+save()
+for(let i of list){
+$('log').textContent='正在执行 · '+(titles[i]||'素材处理')
+if(i==11){let lines=d.prompts.split('\n').filter(Boolean).slice(0,9);if(!lines.length)throw Error('先生成提示词');for(let j=0;j<lines.length;j++){let p=await api(9,{gen:true,prompt:lines[j]});if(!j)d.pics=[];d.pics.push(p);save();draw()}}
+else if(i==10){let a=document.createElement('a');a.download=d.name+'.zip';a.href='data:application/zip;base64,'+await api(10);a.click()}
+else if(i==9){if(!d.photo)throw Error('请上传产品照片');d.pics=await api(9)}
+else{$(keys[i]).value=await api(i);if(i==4&&d.photo)d.pics=await api(9)}
+save();draw()}
+$('log').textContent='已执行 · '+(list.at(-1)==2?'请查看市场与定价后确认':'请查看每项报告及质检提示')+' · 图片 '+d.pics.length+' 张'
+}catch(e){$('log').textContent=e.message}finally{controls.forEach(x=>x.disabled=false)}}
+</script>
+

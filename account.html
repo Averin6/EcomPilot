@@ -1,0 +1,62 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>成员与权限 · EcomPilot</title>
+<style>
+*{box-sizing:border-box}h1,h2,p{margin:0 0 10px}h2{font-size:17px}p,small{color:#69758d}.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.push{margin-left:auto}.card,dialog{border:1px solid #dee4f1;background:white;border-radius:16px;padding:22px;margin-top:18px}button,select,input{font:inherit;padding:9px 12px;border:1px solid #dce0ed;color:#273653;border-radius:9px;background:white}button,select{cursor:pointer}button:disabled{opacity:.55}.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.roles div{background:#f1efff;color:#5542b9;border-radius:14px;padding:17px}.roles div:nth-child(2){color:#106e61;background:#e5f5f0}.roles div:last-child{color:#285999;background:#e7f1fa}.roles small{display:block;margin-top:5px;color:inherit}.member{border-top:1px solid #e3e8f1;padding:14px 0}.avatar{background:#eeebff;color:#5b4acd;width:39px;height:39px;display:grid;place-items:center;border-radius:12px;font-size:17px;font-weight:bold}.name{min-width:125px;overflow-wrap:anywhere}.name small{display:block}dialog{margin:auto;width:min(420px,95vw);color:inherit}dialog::backdrop{background:#111b36aa}dialog label{display:block;margin:12px 0}dialog input,dialog select{display:block;width:100%;margin-top:6px}[role=alert]{color:#bf432c}#status{color:#10745c}button:hover{border-color:#6456dc}[hidden]{display:none!important}@media(max-width:700px){.roles{grid-template-columns:1fr}.card{padding:14px}.member{gap:9px}}
+</style>
+<main><div class=line><h1>账号与权限</h1><button id=change class=push>修改密码</button><button id=signout>退出登录</button></div>
+<p id=current></p>
+<div class=roles><div><b>管理员</b><small>全部业务、工作流、凭证与成员管理</small></div><div><b>运营</b><small>维护商品和图片、运行离线案例、下载素材包</small></div><div><b>只读</b><small>浏览运营概览、商品资料、质量评分和任务进度</small></div></div>
+<section class=card id=manage hidden><div class=line><h2>工作空间成员</h2><button id=add class="push primary">＋ 添加成员</button></div>
+<p>所有成员共用同一商品库。更改角色或停用账号会撤销该成员的全部会话。</p>
+<div id=members></div></section><p id=status role=status></p><p id=error role=alert></p>
+</main>
+<dialog id=modal><form id=entry><h2 id=heading></h2>
+<label id=usernameBox>用户名<input id=username maxlength=40 autocomplete=off placeholder="英文、数字、点、横线或下划线"></label>
+<label id=roleBox>角色<select id=role><option value=viewer>只读</option><option value=operator>运营</option><option value=admin>管理员</option></select></label>
+<label id=oldBox>当前密码<input type=password id=old autocomplete=current-password></label>
+<label>新密码<input type=password id=password required minlength=12 maxlength=128 autocomplete=new-password placeholder="至少 12 个字符"></label>
+<label>确认密码<input type=password id=repeat required autocomplete=new-password></label>
+<p id=problem role=alert></p><div class=line><button type=button class=push id=cancel>取消</button><button id=submit class=primary>确认</button></div></form></dialog>
+<script>
+const $=k=>document.getElementById(k),api=EP.api
+$('current').textContent=EP.user.username+'　/　'+EP.role+'　·　本机共享工作空间'
+$('signout').onclick=EP.logout
+function modal(create){
+ $('entry').reset();$('problem').textContent=''
+ $('heading').textContent=create?'添加成员':'修改密码并重新登录'
+ $('usernameBox').hidden=$('roleBox').hidden=!create;$('oldBox').hidden=create
+ $('username').required=create;$('old').required=!create;$('modal').showModal()
+}
+$('change').onclick=()=>modal(false);$('add').onclick=()=>modal(true);$('cancel').onclick=()=>$('modal').close()
+$('entry').onsubmit=async e=>{
+ e.preventDefault();$('submit').disabled=true
+ try{
+ const password=$('password').value
+ if(password!==$('repeat').value)throw Error('两次密码不一致')
+ if(!$('oldBox').hidden){await api('/me/password','PUT',{current:$('old').value,password});EP.end();return}
+ await api('/users','POST',{username:$('username').value.trim(),role:$('role').value,password})
+ $('entry').reset();$('modal').close();$('status').textContent='成员已创建';await load()
+ }catch(e){$('problem').textContent=e.message}finally{$('submit').disabled=false}
+}
+async function load(){
+ let users=await api('/users');$('members').replaceChildren()
+ for(let u of users){
+ let row=document.createElement('div');row.className='line member'
+ row.innerHTML='<span class=avatar></span><div class=name><b></b><small></small></div><span class=push></span><button class=apply>保存角色</button><button class=toggle></button>'
+ row.querySelector('.avatar').textContent=u.username[0].toUpperCase()
+ row.querySelector('b').textContent=u.username+(u.id===EP.user.id?'（我）':'')
+ row.querySelector('small').textContent=(u.active?'已启用':'已停用')+' · '+new Date(u.created*1000).toLocaleDateString()
+ let select=$('role').cloneNode(true);select.removeAttribute('id');select.value=u.role;select.ariaLabel=u.username+' 角色';row.querySelector('.push').append(select)
+ let apply=row.querySelector('.apply'),toggle=row.querySelector('.toggle')
+ toggle.textContent=u.active?'停用':'启用'
+ apply.disabled=true;select.onchange=()=>apply.disabled=select.value===u.role
+ if(u.id===EP.user.id)select.disabled=toggle.disabled=true
+ async function save(data){
+ if(!confirm('确认更新 '+u.username+' 的权限并注销其现有会话？'))return
+ try{await api('/users/'+u.id,'PATCH',data);$('status').textContent='已更新 '+u.username;await load()}catch(e){$('error').textContent=e.message}
+ }
+ apply.onclick=()=>save({role:select.value});toggle.onclick=()=>save({active:!u.active})
+ $('members').append(row)
+ }
+}
+if(EP.admin){$('manage').hidden=false;load().catch(e=>$('error').textContent=e.message)}
+</script></html>

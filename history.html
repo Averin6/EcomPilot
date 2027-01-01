@@ -1,0 +1,167 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>执行历史 · EcomPilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fb;color:#202843;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{background:#171e36;color:white;padding:17px 4vw}header b{font-size:19px}header a{color:#fff;text-decoration:none}main{padding:22px 4vw;max-width:1800px;margin:auto}button,input,select{font:inherit;border:1px solid #d8dfee;padding:8px 12px;border-radius:9px;background:white;color:inherit;cursor:pointer}button:hover,.chosen{border-color:#6654d9;background:#f2f0ff}.primary{color:white;background:#5748d7}.primary:hover{background:#4035ac}h1,h2,p{margin:0 0 10px}h1{font-size:24px}h2{font-size:19px}small{color:#63718d}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:17px 0}.card,article,aside{background:white;border:1px solid #e0e4f0;padding:18px;border-radius:15px;min-width:0}.card b{display:block;font-size:24px}section{display:grid;grid-template-columns:minmax(290px,30%) minmax(0,1fr);gap:17px;align-items:start}aside{padding:12px}#jobs{max-height:70vh;overflow:auto}#jobs button{width:100%;text-align:left;margin:5px 0;display:block;overflow-wrap:anywhere}#jobs progress{width:100%;height:7px;accent-color:#6152df}input{width:100%;margin:5px 0;cursor:text}#status{width:100%}table{border-collapse:collapse;width:100%;text-align:left}td,th{border-bottom:1px solid #eff1f6;padding:10px 6px;white-space:nowrap}th{background:#f6f7fc;color:#586589;position:sticky;top:0}tbody tr:hover{background:#f6f6ff;cursor:pointer}.tag{color:#5748bd;background:#edeafd;padding:4px 9px;border-radius:15px;font-size:12px}.good{background:#ddf6ee;color:#09694e}.bad{color:#af3347;background:#ffe3e6}.warn{color:#915215;background:#fff0d6}.track{position:relative;min-width:115px;height:11px;background:#f0f1f9;border-radius:5px}.track i{position:absolute;height:100%;background:#7468dd;border-radius:5px}.scroll{margin-top:12px;overflow:auto;max-height:62vh}dialog{width:min(830px,94vw);max-height:88vh;overflow:auto;border:none;border-radius:16px;padding:24px;color:inherit}dialog::backdrop{background:#151f3d85}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f7fb;padding:16px;border-radius:10px;font:13px/1.65 Consolas,monospace}img{width:30%}#alert{color:#a63848;overflow-wrap:anywhere}#info{overflow-wrap:anywhere}.muted{color:#697591}#jobName{max-width:380px;overflow-wrap:anywhere}
+@media(max-width:850px){section{display:block}#jobs{max-height:220px}#metrics{grid-template-columns:1fr 1fr}article{margin-top:10px}}
+</style>
+<header><b>↗　EcomPilot　 /　 执行历史</b><a href="/">← 返回工作台</a><a href="/monitor">执行监控</a></header><style>
+#pages{display:flex;gap:10px;padding:12px 4vw;background:white;border-bottom:1px solid #e0e4f0;flex-wrap:wrap}#pages a{color:#45516e;padding:7px 16px;border-radius:10px;text-decoration:none}#pages a.active{background:#eae8ff;color:#4d3bce;font-weight:bold}
+[hidden]{display:none!important}.filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.filters label{flex:1;min-width:120px}.filters input{margin:4px 0 0}
+#extra{padding:24px 4vw}#extra article{margin:14px 0}.scroller{overflow:auto;max-height:55vh}.rates{cursor:pointer;color:#5647cd}.billTitle{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+#extra .card b{font-size:22px}.pill{padding:4px 10px;border-radius:20px;background:#eff0fa;color:#4e5296}#actionForm textarea{display:block;width:100%;height:75px;border-radius:8px;padding:10px;border:1px solid #ccd3e3}#actionForm{width:min(610px,92vw)}
+#scheduleList button{margin:3px}.err{color:#af3347;overflow-wrap:anywhere}#costSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:16px}
+</style>
+<nav id=pages><a id=historyNav href="/history">执行历史</a><a id=timersNav href="/history?view=timers">定时任务</a><a id=costsNav href="/history?view=costs">AI 费用</a></nav>
+<div id=extra hidden>
+<div id=timersPage hidden>
+<div class=line><div><h1>定时任务</h1><small>在自由编排 → 后台运行中创建 · 显示本机时间 · 到期时使用保存的快照</small></div><button id=timerRefresh>刷新</button></div>
+<article><div class=scroller><table><thead><tr><th>任务</th><th>频率</th><th>下次执行</th><th>状态</th><th>上次任务</th><th>管理</th></tr></thead><tbody id=scheduleList></tbody></table></div><p id=emptyPlan></p></article>
+<p class=muted>保持本机服务运行。同一计划的上一次任务未结束时不会重复排队。错过多次只补一次。重启后外部调用计划需重新启用。</p>
+</div>
+<div id=costsPage hidden>
+<div class=billTitle><div><h1>AI 调用费用</h1><small>按模型 ID 和调用时单价估算，单位 USD。失败或缺少用量、单价的记录不计入合计。以供应商账单为准。</small></div><button id=costExport>下载明细 CSV</button></div>
+<article><div class=filters><label>起始日期<input type=date id=since></label><label>结束日期<input type=date id=until></label><label>模型 ID<input id=filterModel></label><label>SKU<input id=filterSKU></label><button id=costRefresh class=primary>查询</button><button id=costReset>清空条件</button></div><small id=jobScope></small></article>
+<div id=costSummary></div>
+<article><h2>模型单价</h2><small>填写你使用的服务价格。空白表示未定价，0 表示免费。更新后只影响新调用，同名模型共用价格。</small>
+<div class=filters><label>模型 ID<input id=rateModel placeholder="精确模型名"></label>
+<label>输入 / 百万 tokens<input id=pin type=number step=any min=0></label><label>输出 / 百万 tokens<input id=pout type=number step=any min=0></label><label>每张图片<input id=pimg type=number min=0 step=any></label>
+<button id=saveRate class=primary>保存单价</button></div><div id=rates></div></article>
+<article><h2>调用明细</h2><small>显示最近 200 条，导出包含全部筛选结果。离线模板和内置模拟不产生计费记录。</small><div class=scroller><table><thead><tr><th>时间</th><th>任务 / SKU</th><th>节点</th><th>模型</th><th>输入 / 输出</th><th>图片</th><th>估算 USD</th><th>状态</th></tr></thead><tbody id=costRows></tbody></table></div></article>
+</div><p class=err id=extraError></p></div>
+<dialog id=actionForm><h2 id=formTitle></h2><div id=formContent></div><p class=err id=formError></p><div class=line><button id=acceptAction class=primary>确认</button><button onclick="$('actionForm').close()">返回</button></div></dialog>
+
+<main><div class=line><div><h1>后台任务</h1><small>按提交顺序调度 · 关闭网页后仍会运行，请保持本机服务开启</small></div><button id=reload>刷新记录</button></div><div id=alert></div><div id=metrics></div>
+<section><aside><input id=q placeholder="搜索项目、任务名或编号"><select id=status><option value="">所有状态</option></select><div id=jobs></div></aside>
+<article><div id=info></div><div class=line><select id=sku><option value="">全部商品</option></select><small>时间条按实际起止时间绘制 · 点击行查看详情</small></div><div class=scroll><table><thead><tr><th>商品</th><th>节点</th><th>状态</th><th>耗时</th><th>执行时间线</th></tr></thead><tbody id=stages></tbody></table></div></article></section></main>
+<dialog id=inspect><div class=line><h2 id=nodeTitle></h2><button onclick="this.closest('dialog').close()">关闭</button></div><div id=output></div></dialog>
+<script>
+const $=k=>document.getElementById(k),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const states=['运行中','排队中','待确认','完成','需复核','部分失败','失败','停止中','已取消','中断']
+for(let s of states)$('status').add(new Option(s,s))
+const badge=s=>'<span class="tag '+(['完成','已确认'].includes(s)?'good':/失败|阻塞|中断/.test(s)?'bad':/确认|复核|模拟/.test(s)?'warn':'')+'">'+esc(s)+'</span>'
+const when=t=>t?new Date(t).toLocaleString('zh-CN',{hour12:false}):'—',ms=t=>t<1000?t+' ms':(t/1000).toFixed(2)+' s'
+let id=location.hash.slice(1),jobs=[],stages=[],loading=false,lastDetail=''
+async function api(op,extra={}){
+ let r=await(await fetch('/',{method:'POST',body:JSON.stringify({step:24,op,id,...extra})})).json()
+ if(r.error)throw Error(r.error);return r.data}
+function download(b,name,ext='.zip'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'application/zip'}));a.download=name+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function showList(){
+ let rows=jobs.filter(j=>(j.title+' '+j.id).toLowerCase().includes($('q').value.toLowerCase())&&(!$('status').value||j.status===$('status').value))
+ $('jobs').innerHTML=rows.map(j=>'<button data-id="'+j.id+'" class="'+(id===j.id?'chosen':'')+'"><div class=line><b>'+esc(j.title)+'</b>'+badge(j.status)+'</div><small>'+when(j.created)+' · '+j.done+'/'+j.total+' 节点</small><progress value="'+j.done+'" max="'+j.total+'"></progress></button>').join('')||'<p>暂无匹配任务</p>'
+ for(let el of $('jobs').children)if(el.dataset.id)el.onclick=()=>{id=el.dataset.id;location.hash=id;$('sku').value='';refresh(true)}
+}
+function showRows(){
+ let min=stages.reduce((x,s)=>Math.min(x,s.start||Infinity),Infinity),max=stages.reduce((x,s)=>Math.max(x,s.end||(s.start?Date.now():0)),min+1)
+ $('stages').innerHTML=stages.map((s,i)=>{
+ if($('sku').value&&$('sku').value!==s.sku)return ''
+ let dur=s.start?(s.end||Date.now())-s.start:0
+ return '<tr data-i="'+i+'"><td>'+esc(s.sku)+'</td><td>'+esc(s.title)+(s.retries?' · 重试 '+s.retries+' 次':'')+(s.reused?' · 复用':s.usd!=null?' · $'+money(s.usd):'')+'</td><td>'+badge(s.status)+'</td><td>'+(s.start?ms(dur):'—')+'</td><td><div class=track title="'+when(s.start)+' → '+when(s.end)+'">'+(s.start?'<i style="left:'+100*(s.start-min)/(max-min)+'%;width:'+100*dur/(max-min)+'%;min-width:2px"></i>':'')+'</div></td></tr>'}).join('')
+ for(let row of $('stages').children)row.onclick=async()=>{
+ let s=stages[+row.dataset.i],v=await api('stage',{idx:s.idx,node:s.node})
+ $('nodeTitle').textContent=s.sku+' · '+s.title
+ $('output').innerHTML='<small>'+when(s.start)+' → '+when(s.end)+'</small>'+ (s.err?'<pre class=bad>'+esc(s.err)+'</pre>':'')+'<h3>输入</h3><pre>'+esc(JSON.stringify(v.inputs,null,2))+'</pre><h3>输出</h3><pre>'+esc(JSON.stringify(v.outputs,null,2))+'</pre>'
+ if(v.outputs?.agentTrace&&v.outputs.agentResult){
+ try{
+ let trace=JSON.parse(v.outputs.agentTrace)
+ if(Array.isArray(trace)){
+ let box=document.createElement('section');box.id='agentReview';box.style.cssText='padding:14px 18px;border-radius:12px;background:#f0efff;margin-bottom:16px'
+ box.innerHTML='<b>Agent · '+trace.length+' 次工具调用</b><p>'+trace.map((t,i)=>esc((i+1)+' · '+t.name+' → '+t.field)).join('<br>')+'</p><b>最终输出</b><p style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto">'+esc(v.outputs.agentResult)+'</p>'
+ $('output').prepend(box)}
+ }catch{}}
+ if(v.file){let b=document.createElement('button');b.textContent='下载单件素材包';b.onclick=()=>download(v.file,s.sku);$('output').append(b)}
+ for(let pic of v.pictures){let img=new Image();img.src='data:image/'+(pic.startsWith('/9j')?'jpeg':'png')+';base64,'+pic;$('output').append(img)}
+ $('inspect').showModal()}
+}
+async function refresh(force=false){
+ if(loading&&!force)return;loading=true
+ try{
+ jobs=await api('list');$('alert').textContent=''
+ if(!jobs.some(j=>j.id===id))id=jobs[0]?.id||''
+ let current=id,job=jobs.find(j=>j.id===id)
+ let counts={'最近任务':jobs.length,'正在运行的节点':jobs.reduce((v,j)=>v+j.active,0),'排队中':jobs.filter(j=>j.status==='排队中').length,'等待人工确认':jobs.filter(j=>j.status==='待确认').length}
+ $('metrics').innerHTML=Object.entries(counts).map(([t,v])=>'<div class=card><small>'+t+'</small><b>'+v+'</b></div>').join('')
+ showList()
+ if(!job){$('info').textContent='在自由编排中点击「后台运行」提交第一个任务。';return}
+ let signature=JSON.stringify(job);if(!force&&signature===lastDetail&&job.ended)return
+ let list=await api('detail')
+ if(current!==id)return
+ lastDetail=signature;stages=list
+ let prev=$('sku').value
+ $('sku').replaceChildren(new Option('全部商品',''),...[...new Set(list.map(s=>s.sku))].map(v=>new Option(v,v)))
+ $('sku').value=prev
+ $('info').innerHTML='<div class=line><h2 id=jobName>'+esc(job.title)+'</h2>'+badge(job.status)+'</div><p class=muted>任务 '+id.slice(0,10)+' · '+job.workers+' 路并发上限 · '+job.done+' / '+job.total+' 节点<br>开始 '+when(job.started)+'　结束 '+when(job.ended)+'<br>'+esc(job.detail)+'</p><div id=actions class=line></div><br>'
+ $('info').insertAdjacentHTML('beforeend','<p id=jobCost>'+(job.parent?'<a href="#'+job.parent+'">原任务</a> · 复用 '+job.reused+' 个节点　':'')+'本次 AI 调用 '+job.calls+' 次 · 估算 USD '+money(job.usd)+' · 未计价 '+job.unknown+'　<a href="/history?view=costs&job='+id+'">调用明细</a></p>')
+ let liveLink=document.createElement('a');liveLink.href='/live?id='+encodeURIComponent(current);liveLink.textContent='查看执行画布 →';liveLink.id='openLive';$('actions').append(liveLink)
+ function action(label,fn){let el=document.createElement('button');el.textContent=label;el.className='primary';el.onclick=async()=>{el.disabled=true;try{await fn();await refresh(true)}catch(e){$('alert').textContent=e.message}finally{el.disabled=false}};$('actions').append(el)}
+ if(['失败','部分失败','中断','已取消'].includes(job.status))action('从断点续跑',retryJob)
+ if(job.status==='待确认')action('确认并继续',async()=>{if(confirm('已核对待确认节点的输入？继续所有当前等待的审批项。'))await api('approve')})
+ if(['运行中','待确认','排队中'].includes(job.status))action('取消任务',async()=>{if(confirm('停止后续调度？已发出的请求仍可能完成。'))await api('cancel')})
+ if(job.ended)action('导出 Excel',async()=>download(await api('excel'),'EcomPilot-'+current.slice(0,10),'.xlsx'))
+ if(job.ended)action('下载结果 ZIP',async()=>download(await api('zip'),'EcomPilot-'+current.slice(0,10)))
+ showRows()
+ }catch(e){$('alert').textContent='读取失败 · '+e.message}finally{loading=false}
+}
+$('q').oninput=$('status').onchange=showList;$('sku').onchange=showRows;$('reload').onclick=()=>refresh(true)
+const params=new URLSearchParams(location.search),view=params.get('view'),money=x=>x==null?'—':Number(x).toFixed(8).replace(/0{2,6}$/,'')
+function act(title,body,targets,fn){
+ $('formTitle').textContent=title;$('formError').textContent=''
+ $('formContent').innerHTML=body+(targets.length?'<p>以下节点可能再次发送数据或产生费用。需要认证时请重新填写，凭证仅暂存于服务内存。</p>':'')+targets.map((t,i)=>'<label>'+esc(t.title)+' · '+esc(t.url)+'<input autocomplete=off id=secret'+i+' type=password placeholder="'+(t.required?'需要凭证':'令牌（如需）')+'"></label>').join('')
+ $('acceptAction').onclick=async()=>{
+ try{$('acceptAction').disabled=true
+ let secrets={};targets.forEach((t,i)=>{secrets[t.node]=$('secret'+i).value})
+ await fn(secrets);$('actionForm').close()
+ }catch(e){$('formError').textContent=e.message}finally{$('acceptAction').disabled=false}}
+ $('actionForm').onclose=()=>$('formContent').replaceChildren()
+ $('actionForm').showModal()
+}
+async function retryJob(){
+ let old=id,r=await api('retry_info')
+ let body='<p>保留原任务。新任务复用 '+r.reused+' 个节点，重新调度 '+r.pending+' 个未完成节点。未完成节点会从该节点开头重试，请先核对已发出的请求。</p>'
+ if(r.errors.length)body+='<small>可选修正仅用于指定节点及下游。填写 JSON 对象，例如 {"price":129}。不改动原项目。</small>'
+ body+=r.errors.map((e,i)=>'<p><b>'+esc(e.sku)+' · '+esc(e.title)+'</b><br>'+esc(e.error)+'</p><textarea id=fix'+i+' placeholder="{}"></textarea>').join('')
+ act('从断点继续',body,r.targets,async secrets=>{
+ let fixes=r.errors.map((e,i)=>({...e,patch:JSON.parse($('fix'+i).value.trim()||'{}')}))
+ let jid=await api('retry',{id:old,secrets,fixes});location.hash=jid;id=jid;await refresh(true)})
+}
+async function timers(){
+ let items=await api('timers')
+ $('emptyPlan').textContent=items.length?'':'尚无定时任务。打开工作台，在画布的后台运行中选择时间。'
+ $('scheduleList').innerHTML=items.map(t=>'<tr><td><b>'+esc(t.title)+'</b><br><small>'+t.workers+' 路 · '+(t.external?'含外部请求':'本地')+'</small></td><td>'+({once:'单次',interval:'每 '+t.minutes+' 分钟',daily:'每天',weekly:'每周'}[t.frequency])+'</td><td>'+(t.enabled===2?'—':when(t.due))+'</td><td>'+badge(({'-1':'需重新授权',0:'暂停',1:'已启用',2:'已触发'})[t.enabled])+'</td><td>'+(t.lastjob?'<a href="/history#'+t.lastjob+'">'+t.lastjob.slice(0,10)+'</a>':'—')+'</td><td></td></tr>').join('')
+ items.forEach((t,i)=>{
+ let cell=$('scheduleList').children[i].lastElementChild
+ function add(label,f){let b=document.createElement('button');b.textContent=label;b.onclick=()=>f().catch(error);cell.append(b)}
+ if(t.enabled===1)add('暂停',async()=>{await api('timer_pause',{timer:t.id});await timers()})
+ if(t.enabled<1)add('启用',async()=>{
+ let targets=await api('timer_info',{timer:t.id})
+ act('启用 '+esc(t.title),'<p>按原时间恢复。若单次计划已经过期，会立即触发。</p>',targets,async secrets=>{await api('timer_resume',{timer:t.id,secrets});await timers()})})
+ add('删除',async()=>{if(confirm('删除此计划？已提交的执行记录保留。')){await api('timer_delete',{timer:t.id});await timers()}})})
+}
+let scope=params.get('job')||''
+function filters(){
+ let since=$('since').value,until=$('until').value
+ let to=until?new Date(until+'T00:00:00'):null;if(to)to.setDate(to.getDate()+1)
+ return {since:since?new Date(since+'T00:00:00').getTime():null,until:to?.getTime(),job:scope,model:$('filterModel').value.trim(),sku:$('filterSKU').value.trim()}}
+async function costs(){
+ let data=await api('costs',filters()),t=data.totals
+ $('jobScope').textContent=scope?'当前任务 '+scope.slice(0,10):'所有任务与前台调用'
+ $('costSummary').innerHTML=Object.entries({'已估算 USD':money(t.usd),'请求次数':t.calls,'未计价 / 异常':t.unknown,'输入 tokens':t.tin,'输出 tokens':t.tout,'图片张数':t.pics}).map(([k,v])=>'<div class=card><small>'+k+'</small><b>'+v+'</b></div>').join('')
+ $('rates').replaceChildren()
+ for(let p of data.prices){let b=document.createElement('button');b.className='rates';b.textContent=p.model+' · '+[p.pin,p.pout,p.pimg].map(x=>x??'—').join(' / ');b.onclick=()=>{for(let k of ['pin','pout','pimg'])$(k).value=p[k]??'';$('rateModel').value=p.model};$('rates').append(b)}
+ $('costRows').innerHTML=data.rows.map(r=>'<tr><td>'+when(r.created)+'</td><td>'+esc(r.title||'前台')+' · '+esc(r.sku)+'</td><td>'+esc(r.node)+'</td><td>'+esc(r.model)+'</td><td>'+(r.tin??'—')+' / '+(r.tout??'—')+'</td><td>'+(r.images??'—')+'</td><td>'+money(r.usd)+'</td><td>'+badge(r.status)+'</td></tr>').join('')
+}
+function error(e){$('extraError').textContent=e.message}
+$('saveRate').onclick=async()=>{try{await api('price',{model:$('rateModel').value,pin:$('pin').value,pout:$('pout').value,pimg:$('pimg').value});$('extraError').textContent='';await costs()}catch(e){error(e)}}
+$('costRefresh').onclick=()=>costs().catch(error)
+$('costReset').onclick=()=>{scope='';for(let k of ['since','until','filterModel','filterSKU'])$(k).value='';costs().catch(error)}
+$('costExport').onclick=async()=>{try{download(await api('cost_csv',filters()),'EcomPilot-costs','.csv')}catch(e){error(e)}}
+$('timerRefresh').onclick=()=>timers().catch(error)
+if(['timers','costs'].includes(view)){
+ document.querySelector('main').hidden=true;$('extra').hidden=false;$(view+'Page').hidden=false;$(view+'Nav').className='active'
+ if(view==='timers'){timers().catch(error);setInterval(()=>{if(!$('actionForm').open&&!document.querySelector('#scheduleList button:hover'))timers().catch(error)},2000)}
+ else costs().catch(error)
+}else{
+$('historyNav').className='active'
+
+window.onhashchange=()=>{id=location.hash.slice(1);refresh(true)};refresh();setInterval(()=>{if(!$('actionForm').open&&!$('inspect').open&&!document.activeElement.matches('input,select')&&!document.querySelector('#actions button:active,tr:active'))refresh()},1600)
+}
+</script></html>
+

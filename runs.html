@@ -1,0 +1,20 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>任务进度 · EcomPilot</title>
+<style>*{box-sizing:border-box}article{background:white;border:1px solid #dee5ef;margin:10px 0;padding:16px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}article :first-child{flex:1;overflow-wrap:anywhere}small{color:#65768f}a{color:#5346c4;text-decoration:none}</style>
+<main><a href="/runs">全部任务</a><h1>任务进度</h1><div id=jobs></div></main>
+<script>
+const id=new URLSearchParams(location.search).get('id'),box=document.getElementById('jobs')
+async function load(){
+ const rows=await EP.api('/jobs'+(id?'/'+encodeURIComponent(id):''))
+ box.replaceChildren()
+ if(!rows.length)box.textContent='暂无记录'
+ for(let r of rows){
+ let d=document.createElement('article'),a=document.createElement(id?'b':'a'),t=document.createElement('small'),v=document.createElement('span')
+ a.textContent=r.title;if(!id)a.href='/runs?id='+r.id
+ t.textContent=id?'第 '+(r.idx+1)+' 件':new Date(r.created).toLocaleString()+'　'+r.done+' / '+r.total
+ v.textContent=r.status;d.append(a,t,v);box.append(d)
+ }
+ if(id&&rows.some(r=>!r.end))setTimeout(refresh,1500)
+}
+function refresh(){load().catch(e=>box.textContent=e.message)}
+refresh()
+</script></html>

@@ -1,0 +1,95 @@
+<style>
+:root{--rail:224px;--ink:#202842;--violet:#5946d2;--edge:#e1e5f0}
+body{margin:0;padding-left:var(--rail);background:#f5f7fb;color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+body>header,body #pages{display:none}body #extra{padding:28px clamp(18px,3vw,48px)}body>main{margin:0 auto;max-width:1480px}body>main:not([class]){width:100%;padding:28px clamp(18px,3vw,48px)}
+body>main>section.hero{margin-top:0}body>main>nav{width:100%;padding:0}
+body h1{font-size:26px;line-height:1.35;letter-spacing:-.6px}
+body .primary{background:var(--violet);color:white;border-color:var(--violet)}
+body main .panel,body main article,body main section:not(.hero){border-radius:14px}
+body main :is(button,input,select,textarea):focus-visible,#rail a:focus-visible{outline:3px solid #a99bff;outline-offset:2px}
+body #rail{border-radius:0;border:0;position:fixed;inset:0 auto 0 0;width:var(--rail);background:#151e37;color:white;padding:22px 14px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3b4664 transparent;z-index:5;box-sizing:border-box}
+#rail .brand{display:flex;align-items:center;gap:10px;font:700 20px system-ui;letter-spacing:-.6px;margin:0 10px 22px;color:white;text-decoration:none}
+#rail .brand b{display:grid;place-items:center;width:33px;height:33px;background:#7561eb;border-radius:10px;font:600 21px system-ui}
+#rail :is(.railLink,button,select){box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;color:#c9d2e7;padding:9px 13px;border-radius:9px;text-decoration:none;font:500 14px/1.6 "Microsoft YaHei",sans-serif;margin:3px 0;background:none;border:none;cursor:pointer}
+#rail :is(.railLink:hover,button:hover,select,button.on){background:#293654;color:white}
+#rail .railLink[aria-current]{background:#5b4bd8;color:white;font-weight:600}
+#rail svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#rail small{display:block;color:#92a1c2;font-size:12px;letter-spacing:1px;margin:21px 13px 8px}
+#rail details{margin:16px 0;border-top:1px solid #33405d;padding-top:12px}
+#rail summary{cursor:pointer;color:#ccd4e9;padding:6px 12px;font-size:14px}
+#rail select{display:block}#rail #nav{display:block}
+#rail .end{font-size:12px;color:#adbad5;margin:24px 12px}#rail .end:before{content:'●';color:#44d8b0;margin-right:9px}
+#burger,#veil{display:none}
+@media(max-width:960px){body{padding:52px 0 0!important}body #rail{transform:translateX(-101%);z-index:30}body.menuOpen #rail{transform:none}body #burger{display:block;position:fixed;inset:0 0 auto 0;background:#151e37;color:white;text-align:left;padding:13px 20px;border:0;border-radius:0;z-index:6;width:100%;font:bold 16px system-ui}body.menuOpen #veil{display:block;position:fixed;inset:0;background:#11172b88;z-index:29}body main{min-width:0}#pages{padding:10px}body #studio header{overflow:auto}}
+@media(min-width:961px) and (max-width:1200px){:root{--rail:194px}body .metrics{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+(()=>{
+let studio=document.querySelector('body>aside'),rail=studio||document.createElement('aside')
+if(!studio)document.body.prepend(rail)
+rail.id='rail'
+let old=[...rail.children]
+rail.replaceChildren()
+rail.innerHTML='<a class=brand href="/showcase"><b>↗</b>EcomPilot</a>'
+let view=new URLSearchParams(location.search).get('view'),path=location.pathname+(location.pathname==='/history'&&view?'?view='+view:'')
+function section(t){let e=document.createElement('small');e.textContent=t;rail.append(e)}
+function link(url,t,d){
+ let a=document.createElement('a');a.href=url;a.className='railLink';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+t
+ if(path===url||path==='/product'&&url==='/products')a.setAttribute('aria-current','page')
+ rail.append(a)}
+section('工作空间')
+link('/showcase','运营概览','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z')
+link('/products','商品中心','M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7 5l9 5')
+if(EP.admin){
+link('/','商品工作台','M3 4h18v16H3z M3 9h18 M9 9v11')
+if(studio){
+ let group=document.createElement('details');group.open=true;group.innerHTML='<summary>当前项目</summary>';rail.append(group)
+ for(let x of old)if(['projects','new','sample'].includes(x.id))group.append(x)
+ let tools=document.createElement('details');tools.innerHTML='<summary>商品处理步骤</summary>';tools.append(old.find(x=>x.id==='nav'));rail.append(tools)
+}
+section('自动化')
+link('/history','执行历史','M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2')
+link('/monitor','执行监控','M2 12h5l3-8 4 16 3-8h5')
+link('/history?view=timers','定时任务','M3 5h18v16H3z M3 10h18 M8 3v5 M16 3v5 M8 15h3')
+link('/history?view=costs','AI 费用','M20 6H5a2 2 0 0 1 0-4h13v4 M3 4v16h18V6 M21 11h-7v5h7')
+section('资源与配置')
+let entries=[['assetLaunch','素材管理中心'],['memoryOpen','商品记忆'],['vaultOpen','凭证管理'],['models','模型设置']]
+const icons={
+assetLaunch:'M3 4h18v16H3z M3 17l6-7 5 5 3-3 4 5 M16 8h1',
+memoryOpen:'M4 5a8 3 0 1 0 16 0a8 3 0 1 0-16 0v14a8 3 0 0 0 16 0V5 M4 12a8 3 0 0 0 16 0',
+vaultOpen:'M3 11h18v10H3z M7 11V7a5 5 0 0 1 10 0v4 M12 15v2',
+models:'M4 7h16 M4 17h16 M8 4v6 M16 14v6'}
+for(let [id,t] of entries){
+ if(studio){
+ let b=old.find(x=>x.id===id||id==='models'&&x.textContent.includes('模型设置'))
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'+t
+ rail.append(b)
+ }else link('/?open='+id,t,icons[id])
+}
+if(studio){
+ let tools=document.createElement('details');tools.innerHTML='<summary>备份与导入</summary>'
+ for(let x of old)if(['backup','importer','dbBackup'].includes(x.id)||x.textContent.includes('导入备份'))tools.append(x)
+ rail.append(tools)
+ rail.querySelector('[href="/history"]').id='historyLink'
+}
+}else link('/runs','任务进度','M4 5h16v14H4z M7 9h10 M7 14h6')
+section('工作空间设置')
+link('/docs','接口文档','M5 3h10l4 4v14H5z M8 11h8 M8 15h6')
+if(EP.admin)link('/audit','操作审计','M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5')
+link('/account',EP.admin?'成员与权限':'我的账号','M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0')
+let identity=document.createElement('div');identity.className='end';identity.style.overflowWrap='anywhere';identity.textContent=EP.user.username+' · '+EP.role
+let exit=document.createElement('button');exit.id='logout';exit.textContent='↪　退出登录';exit.onclick=EP.logout;rail.append(identity,exit)
+document.body.insertAdjacentHTML('beforeend','<button id=burger aria-label="展开导航">☰　EcomPilot</button><div id=veil></div>')
+EP.api('/system').then(s=>{
+ const label=document.createElement('small')
+ label.textContent=(s.database==='mysql'?'MySQL':'SQLite')+' · '+({online:'Redis 在线',fallback:'数据库接管',off:'本地队列'}[s.redis])
+ label.style.letterSpacing='0'
+ rail.insertBefore(label,exit)
+}).catch(()=>{})
+function close(){document.body.classList.remove('menuOpen')}
+document.getElementById('burger').onclick=()=>document.body.classList.add('menuOpen')
+document.getElementById('veil').onclick=close
+rail.onclick=e=>{if(e.target.closest('a,button'))close()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})
+})()
+</script>

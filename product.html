@@ -1,0 +1,213 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>商品详情 · EcomPilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#192740;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1420px;margin:auto}a{color:#4747cb;text-decoration:none}h1,h2,p{margin:0 0 12px}h1{font-size:28px;line-height:1.3}h2{font-size:18px}small,p{color:#67758c}button,select,.btn{border:1px solid #dae0eb;color:#374864;background:white;padding:9px 14px;border-radius:9px;cursor:pointer;font:inherit;max-width:100%}button:hover,.btn:hover{border-color:#5554dd}button:disabled{opacity:.5;cursor:wait}.primary{color:white;background:#504ad7;border-color:#504ad7}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.push{margin-left:auto}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.card{padding:22px;background:white;border:1px solid #dee4ef;border-radius:18px;margin-top:16px;min-width:0;overflow-wrap:anywhere}.tag{font-weight:600;color:#08745e;background:#e5f7ee;padding:4px 10px;border-radius:7px;font-size:12px}.hero{width:100%;height:340px;object-fit:contain;border-radius:13px;background:#f7f9fc;cursor:zoom-in}#strip{display:flex;gap:10px;overflow:auto;margin:12px 0}#strip button{padding:2px;flex:none}#strip img{display:block;width:67px;height:57px;object-fit:cover;border-radius:6px}#strip .on{border:2px solid #574fe1}#facts{display:flex;background:#f5f7fc;border-radius:12px;margin:16px 0;padding:15px;gap:8%;flex-wrap:wrap}#facts b{display:block;font-size:20px}.brief{background:#103f39;color:white;padding:19px;border-radius:14px;margin-top:18px}.brief p{color:#ccede4;margin-top:6px}.brief button{color:white;background:#ffffff16;border-color:#ffffff60}.brief button:hover{background:#ffffff33}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}.pair{border-top:1px solid #e5e9f3;padding:16px 0;margin-top:14px}.pair img{width:100%;height:245px;object-fit:contain;background:#f6f8fb;border-radius:10px}.pair>div>div{min-width:0}.pair b{font-size:15px}.pair pre{max-height:360px;overflow:auto}.diff{color:#6545c9;background:#f1eeff}#note{color:#504ad7}dialog{border:none;border-radius:16px}dialog img{display:block;max-height:80vh;max-width:85vw}dialog::backdrop{background:#10213bcc}#compare{scroll-margin-top:20px}select{width:100%;margin-bottom:8px}
+@media(max-width:950px){.top{grid-template-columns:100%}.grid{gap:8px}.card{padding:14px}.hero{height:265px}.pair img{height:140px}}
+#compare{scroll-margin-top:24px}.quality{padding:16px;border-radius:13px;background:#f6f7fc;border:1px solid #e8ebf4;min-width:0;overflow-wrap:anywhere;margin:14px 0}
+.quality .score{background:conic-gradient(var(--accent) var(--value),#e3e7f1 0);border-radius:50%;width:70px;height:70px;display:grid;place-items:center;flex-shrink:0}
+.score b{background:#f6f7fc;color:var(--accent);width:58px;height:58px;display:grid;place-items:center;border-radius:50%;font:700 25px system-ui}
+.quality summary{cursor:pointer;color:#4f45c0;font-size:13px;font-weight:600;margin-top:9px}
+.quality .tip{padding:8px 10px;margin-top:10px;background:white;border-radius:8px;color:#794511;font-size:13px;border-left:3px solid #e3a14e}
+.quality details div{margin-top:9px}.quality small{display:block}.quality meter{width:100%;display:block;height:8px;accent-color:#168873}
+.quality .lost{color:#984822}.quality .good{color:#0a7465}
+#verdict{color:#0e665a;background:#e9f7f3;border-radius:10px;padding:10px 14px;font-weight:600;margin-bottom:12px}
+@media(max-width:960px){#compare{scroll-margin-top:64px}}
+@media(max-width:560px){.quality{padding:9px}.quality .tip{padding:6px;font-size:12px}.quality .score{width:55px;height:55px}.score b{width:45px;height:45px;font-size:19px}.quality .row{gap:5px}#versions button{padding:5px 8px}}
+</style>
+<main>
+<div class=row><a href="/products">← 商品中心</a> / 商品详情<a class=push href="#compare">查看版本对比 ↓</a></div>
+<div role=alert id=error style="color:#bc3444"></div>
+<div class="grid top">
+<section class=card><div class=row><h2>图片素材</h2><p id=count class=push></p></div>
+<img id=hero class=hero alt="暂无商品图片"><div id=strip></div><p id=caption></p>
+<div class=row><button id=upload>＋ 上传图片</button><input type=file hidden id=file accept="image/jpeg,image/png,image/webp"><button id=fav>收藏</button><a id=download class=btn download>下载原图</a></div></section>
+<section class=card><div class=row><span class=tag id=sku></span><a class=push id=edit>进入工作台 ↗</a></div>
+<h1 style="margin-top:15px" id=title></h1><div id=facts></div><pre id=spec></pre>
+<div class=brief hidden id=brief><b>SHOPEE BR　 /　午餐通勤包上新</b>
+<p>买家担心饭盒放不下。A 版突出容量与开合方式，B 版用办公室场景说明收纳用途。建议白底图做首图，场景图做详情图。先固定首图测试标题点击率，再单独测试场景图对加购率的影响。内尺寸及保温时长待实测。</p>
+<div class=row><button id=runA>运行 A · 白底参数</button><button id=runB>运行 B · 通勤场景</button></div>
+<p style="margin-bottom:0;font-size:12px">虚构商品 · 预制 AI 图与样例文案 · 首次运行保存案例，离线质检打包</p></div>
+<div id=note role=status></div></section></div>
+<section class=card id=compare><div class=row><h2>商品质量评分与 AI 结果对比</h2><a href="/history" class=push>执行历史 ↗</a></div>
+<p id=hint>选择本项目已结束的单品后台任务，比较主图、文案和质检结果。</p>
+<div id=verdict hidden></div>
+<div class=grid id=versions></div><div id=results></div>
+</section>
+</main><dialog id=zoom><img alt="点击关闭"></dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),project=params.get('case')==='bag'?'case-br-bol12':params.get('id')
+let info,current,seq=0,revision=0
+const el=(tag,parent,txt='',cls='')=>{let e=document.createElement(tag);e.textContent=txt;e.className=cls;parent.append(e);return e}
+const link=(parent,text,url)=>{let a=el('a',parent,text);a.href=url;return a}
+function report(e){$('error').textContent=e.message||String(e)}
+window.addEventListener('unhandledrejection',e=>report(e.reason))
+if(!EP.admin)document.querySelector('a[href="/history"]').href='/runs'
+if(!EP.write){
+ $('runA').parentElement.hidden=true
+ $('runA').parentElement.style.display='none'
+ $('brief').lastElementChild.textContent='只读访问 · 可浏览已保存结果'
+}
+function api(op,args={}){
+ const base='/products/'+encodeURIComponent(project)
+ switch(op){
+ case 'overview':return EP.api(base+'/overview')
+ case 'result':return EP.api(base+'/results/'+args.job)
+ case 'file':return EP.api(base+'/images/'+args.id+(args.thumb?'?thumb=1':''))
+ case 'favorite':return EP.api(base+'/images/'+args.id+'/toggle-favorite','POST',{})
+ case 'upload':return EP.api(base+'/images','POST',{title:args.title,data:args.data})
+ case 'run':return EP.api(base+'/runs','POST',args)
+ case 'detail':return EP.api('/jobs/'+args.id)
+ case 'zip':return EP.api('/jobs/'+args.id+'/archive')
+ }
+}
+const media=(b,ext)=>'data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+b
+function zoom(src){if(!src)return;$('zoom').firstChild.src=src;$('zoom').showModal()}
+$('zoom').onclick=()=>$('zoom').close()
+$('hero').onclick=()=>zoom($('hero').getAttribute('src'))
+async function gallery(wanted){
+ let images=info.images
+ if(info.demo)for(let v of ['a','b']){
+ let x=images.find(i=>i.digest===info.art[v])
+ if(x){x.title=v==='a'?'白底主图':'通勤场景';x.caseImage=true}
+ else images.push({url:'/cases/bag-'+v+'.jpg',title:v==='a'?'白底主图':'通勤场景'})
+ }
+ $('strip').replaceChildren();$('count').textContent=images.length+' 张'
+ $('upload').hidden=!info.saved||!EP.write
+ $('fav').hidden=$('download').hidden=!images.length
+ async function select(x,b){
+ const n=++seq;current=x
+ for(let t of $('strip').children)t.classList.toggle('on',t===b)
+ $('fav').hidden=!x.id||!EP.write;$('fav').textContent=x.fav?'★ 已收藏':'☆ 收藏'
+ $('caption').textContent=x.title+(info.demo&&(!x.id||x.caseImage)?' · 预制 AI 图片':'')
+ $('download').hidden=true
+ let src=x.url||media(await api('file',{id:x.id},21),x.ext)
+ if(n!==seq)return
+ $('hero').src=$('download').href=src;$('download').download=x.title+'.'+(x.ext||'jpg');$('download').hidden=false
+ }
+ let target
+ for(let x of images){
+ let b=el('button',$('strip')),im=el('img',b);im.alt=x.title;b.title=x.title;b.onclick=()=>select(x,b)
+ if(x.url)im.src=x.url
+ else api('file',{id:x.id,thumb:true},21).then(v=>im.src=media(v,'jpg'))
+ if(x.id===wanted||(!wanted&&x.kind==='original'))target=b
+ }
+ ;(target||$('strip').firstChild)?.click()
+}
+$('fav').onclick=async()=>{let id=current.id;await api('favorite',{id},21);await load(id)}
+$('upload').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;e.target.value=''
+ if(f.size>50000000)throw Error('图片超过 50 MB')
+ let reader=new FileReader()
+ reader.onload=async()=>{await api('upload',{title:f.name,sku:info.product.sku,ext:f.name.split('.').pop(),data:reader.result.split(',')[1]},21);await load()}
+ reader.readAsDataURL(f)
+}
+function scoreCard(parent,q,preview=false){
+ let card=el('div',parent,'','quality'),top=el('div',card,'','row')
+ let dial=el('div',top,'','score')
+ dial.style.setProperty('--value',q.total+'%')
+ dial.style.setProperty('--accent',q.total>=85?'#0a8976':q.total>=60?'#6855ce':'#ad600d')
+ el('b',dial,q.total)
+ let caption=el('div',top)
+ el('b',caption,preview?'当前资料预评估':'商品质量 · 满分 100')
+ el('small',caption,q.evaluated?'有质检报告 · '+q.tips.length+' 项待优化':'未执行完整质检 · 缺失项不计分')
+ if(q.tips.length)el('div',card,'优先处理　'+q.tips[0].action,'tip')
+ let details=el('details',card)
+ el('summary',details,'评分明细与优化建议')
+ el('small',details,'本地上架准备度评分。仅按已有资料、素材和质检证据计分，仍需人工复核。')
+ for(let part of q.sections){
+ let d=el('div',details);el('b',d,part.label+'　'+part.earned+' / '+part.limit)
+ let bar=el('meter',d);bar.max=part.limit;bar.value=part.earned
+ for(let c of part.checks)el('small',d,(c.passed?'✓ ':'−'+c.points+' 分　')+c.label,c.passed?'good':'lost')
+ }
+ for(let t of q.tips)el('div',details,t.points+' 分 · '+t.action,'tip')
+}
+let initial=true
+async function load(wanted){
+ info=await api('overview');let p=info.product
+ $('title').textContent=p.name||'未命名商品';$('sku').textContent=p.sku||'待填写 SKU';$('spec').textContent=p.spec||'暂无规格'
+ $('edit').hidden=!info.saved||!EP.admin;$('edit').href='/?project='+encodeURIComponent(project)
+ $('facts').replaceChildren()
+ for(let [label,v] of [['售价 · R$',p.price],['成本 · R$',p.cost],['佣金率 · %',p.fee]]){
+ let d=el('div',$('facts'));el('small',d,label);el('b',d,v||v===0?v:'—')}
+ $('brief').hidden=!info.demo
+ gallery(wanted)
+ const runs=info.runs.filter(r=>r.ended)
+ $('versions').replaceChildren();$('results').replaceChildren()
+ $('hint').textContent=runs.length?'本项目单品后台任务 · 默认展示最近两次结果，图片取输出首图。':'暂无单品后台结果。'+(info.demo?'分别运行 A 和 B 即可对比。':'请在工作台提交单品后台任务。')
+ $('verdict').hidden=true
+ if(!runs.length){scoreCard($('results'),info.readiness,true);return}
+ for(let i=0;i<2;i++){
+ let d=el('div',$('versions')),sel=el('select',d);sel.id='side'+i;sel.ariaLabel='版本 '+(i+1)
+ for(let r of runs)sel.add(new Option(r.title+' · '+new Date(r.created).toLocaleString(),r.id))
+ let chosen=initial&&params.get(i?'right':'left')
+ let match=runs.findIndex(r=>r.id===chosen)
+ sel.selectedIndex=match>=0?match:Math.min(i,runs.length-1)
+ if(i===1&&match<0&&runs.length>1&&sel.value===$('side0').value)sel.selectedIndex=0
+ sel.onchange=compare;el('div',d,'','row').id='meta'+i
+ }
+ await compare()
+ if(initial&&location.hash==='#compare')$('compare').scrollIntoView()
+ initial=false
+}
+async function compare(){
+ let token=++revision,ids=[0,1].map(i=>$('side'+i).value),root=$('results')
+ $('verdict').hidden=true
+ for(let i of [0,1]){
+ let m=$('meta'+i);m.replaceChildren();m.parentElement.querySelector('.quality')?.remove()
+ }
+ root.textContent='读取执行结果…'
+ let data=await Promise.all(ids.map(job=>api('result',{job})))
+ if(token!==revision)return
+ root.replaceChildren()
+ let delta=data[0].quality.total-data[1].quality.total
+ if(ids[0]!==ids[1]){
+ let changes=data[0].quality.sections.filter((part,i)=>part.earned!==data[1].quality.sections[i].earned).map(part=>part.label)
+ $('verdict').textContent=(delta?(delta>0?'左侧':'右侧')+'版本高 '+Math.abs(delta)+' 分':'两版总分相同')+(changes.length?'　·　分差来自'+changes.join('、'):'')+'　·　按执行时的资料与产出评估'
+ $('verdict').hidden=false
+ }
+ ids.forEach((id,i)=>{
+ let r=info.runs.find(x=>x.id===id),m=$('meta'+i);m.replaceChildren()
+ let wrap=m.parentElement
+ scoreCard(wrap,data[i].quality)
+ el('span',m,r.status,'tag');el('small',m,r.calls?'模型调用 '+r.calls+' 次':'无模型调用记录')
+ link(m,'执行详情',EP.run(id))
+ let issues=(data[i].qa||'').split('\n').filter(s=>s.includes('❌')&&!s.includes('总判定'));if(issues.length)el('small',m,'质检提醒 · '+issues.join(' / ')).style.color='#b44926';if(EP.write&&data[i].packed)el('button',m,'下载 ZIP','primary').onclick=async()=>{
+ let a=document.createElement('a');a.href='data:application/zip;base64,'+await api('zip',{id},24);a.download=id+'.zip';a.click()}
+ })
+ if(ids[0]===ids[1])el('p',root,'当前为同一次执行，请再运行或选择另一版。')
+ for(let [k,label] of Object.entries({picture:'输出主图',copy:'葡语商品文案',aiText:'AI 文本',agentResult:'Agent 结果',imagePrompt:'图片提示词',imageSource:'图片来源',qa:'上架质检',voice:'配音稿',board:'视频分镜',prompts:'组图提示词',pricing:'利润测算'})){
+ let [a,b]=data.map(x=>x[k]);if(!a&&!b)continue
+ let row=el('section',root,'','pair'),head=el('div',row,'','row');el('b',head,label);el('span',head,a===b?'一致':'有差异',a===b?'tag':'tag diff')
+ let grid=el('div',row,'','grid')
+ for(let val of [a,b]){
+ let d=el('div',grid)
+ if(!val){d.textContent='无输出';continue}
+ if(k==='picture'){let im=el('img',d);im.src=media(val,val.startsWith('/9j')?'jpg':val.startsWith('UklG')?'webp':'png');im.alt=label;im.onclick=()=>zoom(im.src);continue}
+ let txt=typeof val==='string'?val:JSON.stringify(val,null,2)
+ el('pre',d,txt);el('small',d,txt.length+' 字符　')
+ let btn=el('button',d,'复制');btn.onclick=async()=>{await navigator.clipboard.writeText(txt);btn.textContent='已复制'}
+ }
+ }
+}
+for(let variant of ['A','B'])$('run'+variant).onclick=async()=>{
+ $('runA').disabled=$('runB').disabled=true
+ try{
+ $('note').textContent='正在提交…'
+ let id=await api('run',{variant})
+ $('note').textContent='';let state=el('span',$('note'));link($('note'),'查看执行 ↗',EP.admin?'/live?id='+id:EP.run(id))
+ for(let i=0;i<180;i++){
+ let steps=await api('detail',{id},24)
+ state.textContent=variant+' 版 · '+steps.filter(s=>s.end).length+' / '+steps.length+'　'
+ if(steps.every(s=>s.end||['固定','需复核','完成'].includes(s.status))||steps.some(s=>s.status==='失败'))break
+ await new Promise(resolve=>setTimeout(resolve,600))
+ }
+ await load();state.textContent=variant+' 版 · '+info.runs.find(x=>x.id===id)?.status+'　'
+ $('compare').scrollIntoView()
+ }finally{$('runA').disabled=$('runB').disabled=false}
+}
+load()
+})()
+</script></html>
+
+

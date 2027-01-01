@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>登录 · EcomPilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#e2e5fd,transparent 55%),#f4f6fb;display:grid;place-items:center;font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color:#1d2945}main{width:min(930px,94vw);display:grid;grid-template-columns:1fr 1.08fr;border-radius:24px;overflow:hidden;background:white;box-shadow:0 25px 90px #18204f1c}aside,form{padding:clamp(26px,4.5vw,58px)}aside{background:radial-gradient(circle at 15% 98%,#43429b,transparent 65%),#161f3b;color:white;display:flex;flex-direction:column;justify-content:space-between;gap:30px}aside strong{font:700 23px system-ui;letter-spacing:-.8px}aside strong i{font-style:normal;padding:4px 9px;background:#7360e7;border-radius:10px;margin-right:9px}aside p{color:#c4ccef}h1,h2{font-size:27px;margin:0;line-height:1.42}aside small{letter-spacing:2px;color:#9eebdc}form p{color:#66728d;margin:8px 0 20px}label{font-weight:600;margin:14px 0 5px;display:block}input,button{width:100%;padding:12px 14px;border:1px solid #d9deeb;border-radius:10px;font:inherit}input:focus{outline:3px solid #ded9ff;border-color:#7562e7}button{background:#5946d2;color:white;font-weight:bold;cursor:pointer;border:0}button:disabled{opacity:.55}#msg{min-height:34px;color:#b13934;padding-top:6px}footer{margin-top:18px;text-align:center;color:#77839c;font-size:12px}svg{width:100%}[hidden]{display:none}@media(max-width:720px){main{grid-template-columns:1fr}aside div,aside small{display:none}}
+</style>
+<main><aside><strong><i>↗</i> EcomPilot</strong><div><svg viewBox="0 0 340 130" aria-hidden=true><path d="M31 65H70Q90 65 90 45T110 25H222Q242 25 242 45T262 65H310M31 65H70Q90 65 90 85T110 105H222Q242 105 242 85T262 65H310" fill=none stroke="#9692eb" stroke-width=2 stroke-dasharray="5 5"/><g fill="#383c78" stroke="#9f9beb"><rect x=2 y=40 width=50 height=50 rx=12 /><rect x=140 y=2 width=50 height=50 rx=12 /><rect x=140 y=78 width=50 height=50 rx=12 /><rect x=285 y=40 width=50 height=50 rx=12 /></g><g fill="#a0ebdf" text-anchor=middle font-size=22><text x=27 y=73>◇</text><text x=165 y=34>T</text><text x=165 y=110>▧</text><text x=310 y=73>✓</text></g></svg><h2>跨境商品运营工作台</h2><p>从商品资料、流程编排到素材质检，在一个工作空间内完成。</p></div><small>LOCAL　/　共享工作空间</small></aside>
+<form id=sign><h1 id=title>登录工作空间</h1><p id=tip>正在检查本机账号…</p>
+<label for=name>用户名</label><input id=name autocomplete=username required maxlength=40 pattern="[A-Za-z0-9_.\-]{3,40}" placeholder="3–40 位英文、数字、点、横线或下划线">
+<label for=pwd>密码</label><input type=password id=pwd required minlength=12 maxlength=128 autocomplete=current-password placeholder="至少 12 个字符">
+<div id=repeat hidden><label for=again>确认密码</label><input id=again type=password autocomplete=new-password maxlength=128></div>
+<div role=alert id=msg></div><button id=go disabled>登录 →</button><footer>仅限本机访问 · 会话最长 8 小时</footer></form></main>
+<script>
+const $=k=>document.getElementById(k)
+let setup=false
+async function init(){
+ const r=await (await fetch('/api/v1/setup')).json()
+ if(r.error)throw Error(r.error)
+ setup=!r.data.initialized
+ $('title').textContent=setup?'创建首位管理员':'登录工作空间'
+ $('tip').textContent=setup?'仅首次使用需要初始化。请妥善保存密码。':'使用管理员分配的账号和密码登录。'
+ $('repeat').hidden=!setup;$('again').required=setup
+ $('pwd').autocomplete=setup?'new-password':'current-password'
+ $('go').textContent=setup?'创建并进入 →':'登录 →';$('go').disabled=false
+}
+$('sign').onsubmit=async e=>{
+ e.preventDefault();$('msg').textContent='';$('go').disabled=true
+ try{
+ if(setup&&$('pwd').value!==$('again').value)throw Error('两次密码不一致')
+ const res=await fetch('/api/v1/'+(setup?'setup':'sessions'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('name').value.trim(),password:$('pwd').value})})
+ const result=await res.json()
+ if(res.status===409)await init()
+ if(!res.ok)throw Error(result.error)
+ const next=new URLSearchParams(location.search).get('next')||'/showcase',u=new URL(next,location.origin)
+ location.replace(u.origin===location.origin&&u.protocol===location.protocol&&!u.pathname.startsWith('//')&&u.pathname!='/login'?u.href:'/showcase')
+ }catch(err){$('msg').textContent=err.message;$('go').disabled=false}
+}
+init().catch(e=>$('msg').textContent=e.message)
+</script></html>

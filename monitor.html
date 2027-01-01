@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>执行监控 · EcomPilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#1c2940;font:14px/1.6 'Microsoft YaHei',sans-serif}header,nav,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header{background:#17213a;padding:17px 5%;color:white}header a{color:#dae1fa}strong{font-size:19px;margin-right:22px}main{width:min(1300px,92%);margin:26px auto}h1{font-size:25px;margin:0 auto 0 0}h2{font-size:17px;margin:0 0 14px}select,button{padding:9px 14px;border:1px solid #d8dcef;background:white;color:#5246b7;border-radius:8px;cursor:pointer}a{color:#5043c6;text-decoration:none}a:hover{text-decoration:underline}section,article{border-radius:14px;background:white;border:1px solid #e2e6f1;padding:20px;overflow:auto}section{margin-top:16px}#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-top:20px}article{color:#64738b}article b{display:block;color:#222e48;font-size:25px}article:first-child{background:#5246c8;color:#eceaff}article:first-child b{color:white}small{color:#65758c}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #edf0f6;max-width:510px;overflow:hidden;text-overflow:ellipsis}th{color:#697795;font-weight:500;background:#f8f9fd}#bars{display:flex;gap:3px;height:15px;margin-bottom:12px;border-radius:6px;overflow:hidden}#legend span{margin-right:22px}#alert{color:#ba364a}#hooks button{color:#b93240}code{user-select:all}
+</style>
+<header><strong>EcomPilot</strong><a href="/">工作台</a><b>执行监控</b><a href="/history">执行历史</a><a href="/history?view=timers">定时任务</a><a href="/history?view=costs">AI 费用</a></header>
+<main><nav><h1>执行监控</h1><small id=stamp></small><select id=days><option value=1>近 24 小时</option><option value=7 selected>近 7 天</option><option value=30>近 30 天</option></select><button id=refresh>刷新</button></nav>
+<div id=alert></div><div id=metrics></div>
+<section><h2>任务状态</h2><div id=bars></div><div id=legend></div><small>成功率按已结束且未取消的任务计算，需复核单列。商品按每次提交计数，费用含前台调用。</small></section>
+<section><h2>最近执行</h2><div id=runs></div></section>
+<section><h2>节点异常 · 最近 30 次</h2><div id=errors></div></section>
+<section><h2>Webhook 触发器</h2><small>在画布的后台运行中发布。外部接口在重启后需重新发布，撤销不会取消已入队任务。</small><div id=hooks></div></section></main>
+<script>
+const el=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),date=x=>new Date(x).toLocaleString(),link=(id,t)=>'<a href="/history#'+id+'">'+esc(t)+'</a>'
+async function api(op,extra={}){let r=await(await fetch('/',{method:'POST',body:JSON.stringify({step:24,op,...extra})})).json();if(r.error)throw Error(r.error);return r.data}
+function table(id,heads,rows){el(id).innerHTML=rows.length?'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<small>暂无记录</small>'}
+async function refresh(){
+try{
+let [{rows,cost,unknown,errors},hooks]=await Promise.all([api('monitor',{days:+el('days').value}),api('hooks')])
+let done=rows.filter(r=>r.ended&&r.status!=='已取消'),timed=done.filter(x=>x.started),sum=k=>rows.reduce((a,r)=>a+r[k],0),counts={}
+for(let r of rows)counts[r.status]=(counts[r.status]||0)+1
+el('metrics').innerHTML=Object.entries({'任务总数':rows.length,'成功率':done.length?((counts['完成']||0)*100/done.length).toFixed(1)+'%':'—','平均耗时':timed.length?(timed.reduce((a,r)=>a+r.ended-r.started,0)/timed.length/1000).toFixed(2)+' s':'—','商品提交量':sum('products'),'自动重试':sum('retries'),'异常分流':sum('handled'),'估算 USD':+cost.toFixed(8)}).map(([k,v])=>'<article>'+k+'<b>'+v+'</b>'+(k==='估算 USD'?'<small>'+unknown+' 次未计价</small>':'')+'</article>').join('')
+let color=k=>({完成:'#13967a',需复核:'#c48419',失败:'#d34759',部分失败:'#e26544',运行中:'#5144d4'}[k]||'#72829c')
+el('bars').innerHTML=Object.entries(counts).map(([k,v])=>'<div style="background:'+color(k)+';flex:'+v+'"></div>').join('')
+el('legend').innerHTML=Object.entries(counts).map(([k,v])=>'<span style="color:'+color(k)+'">● '+esc(k)+' '+v+'</span>').join('')||'暂无任务'
+table('runs',['提交时间','任务','触发方式','状态','商品','重试','分流'],rows.slice(0,30).map(r=>[date(r.created),link(r.id,r.title),r.event?'Webhook · '+esc(r.event):r.timer?'定时':'手动 / 续跑',esc(r.status),r.products,r.retries,r.handled]))
+table('errors',['时间','任务','商品序号','节点','第几次尝试','原因'],errors.map(r=>[date(r.created),link(r.job,r.job.slice(0,9)),r.idx+1,esc(r.node),r.num,esc(r.err)]))
+table('hooks',['名称','POST 地址','状态','已触发',''],hooks.map(r=>[esc(r.title),'<code>'+location.origin+'/hooks/'+r.id+'</code>',r.active?'已启用':'需重新发布',r.hits,'<button data-key="'+r.id+'">撤销</button>']))
+el('stamp').textContent='更新于 '+new Date().toLocaleTimeString()+' · 每 5 秒刷新';el('alert').textContent=''
+}catch(e){el('alert').textContent=e.message}}
+el('hooks').onclick=async e=>{let key=e.target.dataset.key;if(key&&confirm('永久撤销此触发器？')){try{await api('hook_delete',{key});refresh()}catch(e){el('alert').textContent=e.message}}}
+el('days').onchange=el('refresh').onclick=refresh;refresh();setInterval(()=>{if(!document.hidden&&!document.querySelector('#hooks:hover'))refresh()},5000)
+</script></html>

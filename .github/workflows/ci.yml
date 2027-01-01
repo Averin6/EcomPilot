@@ -1,0 +1,37 @@
+name: EcomPilot checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-container.txt patchright==1.64.4
+      - run: python -m unittest discover -s tests -v
+      - name: Edge regression
+        shell: pwsh
+        run: |
+          $env:PYTHONUTF8='1'
+          foreach ($suite in 'auth_test.py','showcase_test.py','operations_test.py') {
+            python $suite
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify services
+        run: |
+          python3 compose_init.py
+          docker compose --env-file .env.compose config --quiet
+          docker compose --env-file .env.compose up --build --wait --wait-timeout 180
+          curl --fail --silent http://127.0.0.1:8767/api/v1/setup | python3 -c "import sys,json; assert not json.load(sys.stdin)['data']['initialized']"
+          docker compose --env-file .env.compose exec -T web python -c "import app; from backend import broker; assert broker.status()=='online'"
+      - if: always()
+        run: docker compose --env-file .env.compose down

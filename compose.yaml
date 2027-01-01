@@ -1,0 +1,63 @@
+name: ecompilot
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_bin", "--max-allowed-packet=256M"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${EP_ROOT_PASSWORD:?Initialize .env.compose}
+      MYSQL_DATABASE: ecompilot
+      MYSQL_USER: ep
+      MYSQL_PASSWORD: ${EP_MYSQL_PASSWORD:?Initialize .env.compose}
+    volumes:
+      - sql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -uep ecompilot -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 20s
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${EP_REDIS_PASSWORD:?Initialize .env.compose}
+    command: ["sh", "-ec", "exec /usr/local/bin/docker-entrypoint.sh redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 128mb --maxmemory-policy volatile-lru"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  web:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      EP_CONTAINER: "1"
+      EP_DB: mysql
+      EP_MYSQL_HOST: mysql
+      EP_MYSQL_DB: ecompilot
+      EP_MYSQL_USER: ep
+      EP_MYSQL_PASSWORD: ${EP_MYSQL_PASSWORD:?Initialize .env.compose}
+      EP_REDIS_HOST: redis
+      EP_REDIS_PASSWORD: ${EP_REDIS_PASSWORD:?Initialize .env.compose}
+      EP_VAULT_KEY: ${EP_VAULT_KEY:?Initialize .env.compose}
+      EP_PORT: ${EP_PORT:-8767}
+    ports:
+      - "127.0.0.1:${EP_PORT:-8767}:8766"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8766/api/v1/setup', timeout=5).read()"]
+      interval: 10s
+      timeout: 7s
+      retries: 10
+      start_period: 15s
+volumes:
+  sql-data:
+  redis-data:

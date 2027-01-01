@@ -1,0 +1,114 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>商品中心 · EcomPilot</title>
+<style>
+*{box-sizing:border-box}button,input,textarea,select{font:inherit;color:inherit;background:white;border:1px solid #dce1ed;border-radius:9px;padding:9px 13px;max-width:100%}button,a,select,input[type=checkbox]{cursor:pointer}button:hover,a:hover{color:#5844c8;border-color:#998beb}button:disabled{opacity:.48;cursor:default}button.primary:hover{background:#4836b6}a{color:#5946cf;text-decoration:none}h1,h2,p{margin:0 0 6px}p,small,label{color:#65728b}small{font-size:13px}.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.fill{flex:1}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:23px 0}article,.panel{background:white;border:1px solid #e0e5f0;box-shadow:0 3px 9px #27375f03;border-radius:15px}article{padding:17px 21px;display:flex;align-items:center;gap:14px}article b{display:block;font:700 27px system-ui}article i,.icon{background:#eeeaff;color:#634cda;border-radius:12px;display:grid;place-items:center;height:42px;width:42px;font:600 18px system-ui}article:nth-child(2) i{background:#dcf6ef;color:#087660}article:nth-child(3) i{background:#fff1d4;color:#a6610f}article:nth-child(4) i{background:#e4efff;color:#2958be}.bar{padding:18px 20px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}td,th{padding:14px 12px;border-block:1px solid #edf0f6}th{background:#f7f9fd;color:#64718d;font-size:13px;font-weight:500}td:first-child,th:first-child{padding-left:18px;width:42px}tr:hover{background:#fafaff}.name{display:block;max-width:270px;overflow:hidden;text-overflow:ellipsis;color:#243252;font-weight:600}.icon{font-size:14px}.badge{padding:4px 9px;border-radius:7px;background:#e0f6ed;color:#087653;font-size:12px}.warn{background:#fff2d7;color:#995707}.muted{background:#eeeefa;color:#5b5498}.actions button{border:0;padding:4px 6px;color:#5946cf;background:none}.actions button:last-child{color:#6a7589}input[type=checkbox]{accent-color:#6048ce;width:16px;height:16px}.error{color:#bc354f;white-space:pre-wrap}.error:empty{display:none}#empty{padding:50px;text-align:center}dialog{width:min(540px,94vw);max-height:92vh;border:none;border-radius:20px;color:#1e2b48;padding:26px}dialog::backdrop{background:#111b3970}label{display:block;font-size:13px;margin:11px 0}label input,label textarea{color:#1c2a48;width:100%;margin-top:5px;font-size:14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#query{width:min(315px,100%)}@media(max-width:1150px){.summary{grid-template-columns:1fr 1fr}}@media(max-width:580px){article i{display:none}article{padding:12px}.summary{gap:8px}.formgrid{grid-template-columns:1fr}.bar{padding:14px}}
+</style>
+<main>
+<div class=line><div class=fill><h1>商品中心</h1><p>维护单品资料，选择商品生成独立的上架素材批次。</p></div><button id=create class=primary>＋ 新建商品</button></div>
+<a href="/product?case=bag" style="display:flex;align-items:center;gap:18px;background:#123e39;color:white;border-radius:15px;margin:18px 0;overflow:hidden;text-decoration:none;padding-right:18px"><img src="/cases/bag-b.jpg" style="width:115px;height:88px;object-fit:cover" alt="通勤保温包"><span style="flex:1"><span style="font-size:11px;letter-spacing:2px;color:#9fe6ca">CASE 01　/　SHOPEE BR</span><br><strong>12L 保温包 · 参数卖点与通勤场景对比</strong></span>查看案例 →</a><div class=summary id=summary></div><p id=error class=error role=alert></p>
+<div class=panel>
+<div class="line bar"><input id=query type=search placeholder="搜索商品名称、SKU 或规格" aria-label="搜索商品"><select id=filter aria-label="筛选"><option value=all>全部单品</option><option value=ready>可组批</option><option value=draft>待补全</option><option value=batch>批次项目</option><option value=archived>已归档</option></select><select id=sort aria-label="排序"><option value=new>最近更新</option><option value=asc>售价从低到高</option><option value=desc>售价从高到低</option></select><span class=fill></span><button id=run class=primary disabled>创建批次 (0)</button></div>
+<div class=scroll><table><thead><tr><th><input type=checkbox id=selectAll aria-label="全选当前可组批商品"></th><th>商品 / SKU</th><th>售价 R$</th><th>成本 R$</th><th>资料状态</th><th>更新日期</th><th>操作</th></tr></thead><tbody id=rows></tbody></table></div>
+<div id=empty hidden>暂无匹配记录</div>
+<div class="line bar"><small id=total></small><span class=fill></span><small>组批需要 SKU、名称、规格、有效价格和成本。主图可在工作台补充。</small></div></div>
+</main>
+<dialog id=editor><form id=productForm><div class=line><h2 class=fill id=title></h2><button type=button id=closeEditor>关闭</button></div>
+<label>商品编号 SKU<input required id=sku maxlength=70 placeholder="例如 PAT-01"></label>
+<label>商品名称<input required id=name maxlength=180 placeholder="请输入目标市场使用的商品名"></label>
+<label>商品规格<textarea required rows=3 id=spec placeholder="例如 Potência: 500W"></textarea></label>
+<div class=formgrid><label>售价 R$<input required id=price type=number min=0.01 step=0.01></label><label>到岸成本 R$<input required id=cost type=number min=0 step=0.01></label><label>佣金 %<input required id=fee type=number min=0 max=100 step=any></label><label>税费 %<input required id=tax type=number min=0 max=100 step=any></label></div>
+<p class=error role=alert id=editError></p><div class=line><small class=fill>保存后同步到工作台</small><button class=primary id=save>保存商品</button></div></form></dialog>
+<script>
+const el=id=>document.getElementById(id),money=x=>x==null||x===''||!isFinite(+x)?'—':Number(x).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
+let catalog=[],selected=new Set(),visible=[],editing
+const fields=['name','spec','sku','price','cost','fee','tax']
+function status(x){
+ if(x.archived)return 'archived'
+ if(x.count)return 'batch'
+ return [x.name,x.spec,x.sku].every(v=>String(v??'').trim())&&x.cost!==''&&x.cost!=null&&+x.cost>=0&&+x.price>0?'ready':'draft'}
+if(!EP.write)el('create').hidden=true
+if(!EP.admin){
+ el('run').hidden=true;el('selectAll').hidden=true
+ document.querySelector('main h1+p').textContent=EP.write?'维护单品资料与上架素材。':'只读模式 · 查看共享商品资料与质检结果。'
+}
+async function api(op,values={}){
+ if(op==='catalog')return EP.api('/products')
+ if(EP.admin&&op==='get'){
+ let r=await(await fetch('/',{method:'POST',body:JSON.stringify({step:21,op,...values})})).json()
+ if(r.error)throw Error(r.error);return r.data
+ }
+ if(op==='get'){let doc=await EP.api('/products/'+encodeURIComponent(values.id));return {doc,version:doc.version}}
+ let {doc,version}=values
+ if(EP.admin&&!version&&doc.photo){
+ let r=await(await fetch('/',{method:'POST',body:JSON.stringify({step:21,op,...values})})).json()
+ if(r.error)throw Error(r.error);return r.data
+ }
+ let body=Object.fromEntries(fields.map(k=>[k,doc[k]]))
+ if(values.archive)body={archived:doc.archived}
+ if(version)return EP.api('/products/'+encodeURIComponent(doc.id),'PATCH',{...body,version})
+ return EP.api('/products','POST',body)
+}
+async function reload(){
+ try{catalog=await api('catalog');selected.clear();render()}catch(e){el('error').textContent=e.message}}
+function sync(){
+ el('run').disabled=!selected.size;el('run').textContent='创建批次 ('+selected.size+')'
+ let valid=visible.filter(x=>status(x)==='ready').length
+ el('selectAll').checked=!!valid&&selected.size===valid;el('selectAll').disabled=!valid
+ el('selectAll').indeterminate=selected.size>0&&selected.size<valid}
+function render(){
+ let counts=['ready','draft','batch'].map(k=>catalog.filter(x=>status(x)===k).length)
+ el('summary').innerHTML=['在管单品','可组批','待补全','批次项目'].map((label,i)=>'<article><i>'+['◇','✓','…','▤'][i]+'</i><div><small>'+label+'</small><b>'+[counts[0]+counts[1],...counts][i]+'</b></div></article>').join('')
+ let q=el('query').value.toLowerCase().trim(),f=el('filter').value
+ visible=catalog.filter(x=>(f==='all'?['ready','draft'].includes(status(x)):status(x)===f)&&[x.name,x.spec,x.sku].join(' ').toLowerCase().includes(q))
+ if(el('sort').value!=='new')visible.sort((x,y)=>(+x.price-+y.price)*(el('sort').value==='asc'?1:-1))
+ el('rows').replaceChildren()
+ for(let x of visible){
+ let tr=el('rows').insertRow(),s=status(x),url='/?project='+encodeURIComponent(x.id)
+ tr.innerHTML='<td><input type=checkbox></td><td><div class=line><div class=icon></div><div><a class=name></a><small></small></div></div></td><td></td><td></td><td><span></span></td><td></td><td class=actions></td>'
+ let check=tr.querySelector('input');check.hidden=!EP.admin;check.disabled=s!=='ready';check.checked=selected.has(x.id);check.setAttribute('aria-label','选择 '+x.name)
+ check.onchange=()=>{check.checked?selected.add(x.id):selected.delete(x.id);sync()}
+ tr.querySelector('.icon').textContent=x.count?'▤':String(x.sku||x.name||'—').slice(0,2).toUpperCase()
+ let a=tr.querySelector('a');a.href=EP.admin?url+(x.count?'&open=launchGraph':''):x.count?'/runs':'/product?id='+encodeURIComponent(x.id);a.textContent=x.name||'未命名商品';a.title=x.spec
+ tr.querySelector('small').textContent=x.count?x.count+' 件商品':(x.sku||'缺少 SKU')+(x.demo?' · 演示':'')+(x.photo?' · 有主图':'')
+ tr.cells[2].textContent=x.count?'—':money(x.price);tr.cells[3].textContent=x.count?'—':money(x.cost)
+ let badge=tr.querySelector('span');badge.className='badge '+(s==='draft'?'warn':s==='ready'?'':'muted');badge.textContent=({ready:'可组批',draft:'待补全',batch:'批次',archived:'已归档'})[s]
+ tr.cells[5].textContent=new Date(x.stamp).toLocaleDateString()
+ function action(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=async()=>{try{b.disabled=true;await fn()}catch(e){el('error').textContent=e.message}finally{b.disabled=false}};tr.cells[6].append(b)}
+ if(!x.archived){
+ if(!x.count){action('详情',()=>location.href='/product?id='+encodeURIComponent(x.id));if(EP.write){action('编辑',()=>edit(x));action('复制',()=>edit(x,true))}}
+ if(EP.admin)action('编排',()=>location.href=url+'&open=launchGraph')}
+ if(EP.write)action(x.archived?'恢复':'归档',async()=>{
+ if(!x.archived&&!confirm('将此项目移到商品中心的归档列表？资料和历史记录将保留。'))return
+ let r=await api('get',{id:x.id});await api('put',{doc:{...r.doc,archived:!x.archived},version:x.version,archive:true});await reload()})
+ }
+ el('empty').hidden=!!visible.length;el('total').textContent='共 '+visible.length+' 条记录';sync()
+}
+async function edit(x,copy=false){
+ let r=x?await api('get',{id:x.id}):null
+ editing=x&&!copy?r:{version:0,doc:{id:crypto.randomUUID(),fee:14,tax:0,returns:2,ad:5,acos:25,demo:false,pics:[],state:{},logs:[],sources:{}}}
+ if(copy)for(let k of ['returns','ad','acos','photo'])if(r.doc[k]!=null)editing.doc[k]=r.doc[k]
+ for(let k of fields)el(k).value=r?.doc[k]??editing.doc[k]??''
+ if(copy)el('sku').value=''
+ el('title').textContent=copy?'复制商品资料':x?'编辑商品':'新建商品'
+ el('editError').textContent='';el('editor').showModal()
+}
+el('productForm').onsubmit=async e=>{
+ e.preventDefault();el('save').disabled=true
+ try{
+ let doc={...editing.doc}
+ for(let k of fields){let v=el(k).value.trim();if(!v)throw Error('请完整填写商品资料');doc[k]=['sku','name','spec'].includes(k)?v:+v}
+ if(catalog.some(x=>x.id!==doc.id&&!x.count&&String(x.sku).trim().toUpperCase()===doc.sku.toUpperCase()))throw Error('该 SKU 已存在，请检查归档或修改编号')
+ doc.approved=false;doc.state={...doc.state}
+ for(let k of Object.keys(doc.state))doc.state[k]='待更新'
+ await api('put',{doc,version:editing.version});el('editor').close();el('filter').value='all';el('query').value='';await reload()
+ }catch(err){el('editError').textContent=err.message}finally{el('save').disabled=false}}
+el('create').onclick=()=>edit();el('closeEditor').onclick=()=>el('editor').close()
+el('filter').onchange=el('query').oninput=()=>{selected.clear();render()}
+el('sort').onchange=render
+el('selectAll').onchange=()=>{selected=new Set(el('selectAll').checked?visible.filter(x=>status(x)==='ready').map(x=>x.id):[]);render()}
+el('run').onclick=()=>{
+ let items=visible.filter(x=>selected.has(x.id))
+ if(new Set(items.map(x=>x.sku.trim().toUpperCase())).size!==items.length)return el('error').textContent='选中的 SKU 重复，请先编辑'
+ let key=crypto.randomUUID();sessionStorage.setItem('batch.'+key,JSON.stringify(items.map(({id,version})=>({id,version}))));location.href='/?batch='+key}
+window.onpageshow=reload
+</script></html>
+

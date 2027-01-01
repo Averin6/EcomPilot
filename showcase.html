@@ -1,0 +1,190 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EcomPilot · 运营概览</title>
+<style>
+*{box-sizing:border-box}body{margin:0}a,button{color:#5242bf;text-decoration:none;font:inherit;font-weight:600}button{background:none;border:0;cursor:pointer}button:disabled{opacity:.55;cursor:wait}a:hover,button:hover{filter:brightness(.89)}h1,h2,h3,p{margin:0}h2{font-size:17px;margin-right:auto}h3{font-size:16px}p,small{color:#67748d}small{font-size:12px}.line,.record{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.push{margin-left:auto}.switch{display:flex;gap:2px;background:#e9edf6;padding:4px;border-radius:11px}.switch button{padding:6px 13px;color:#57637b;font-size:13px}.switch [aria-pressed=true]{background:white;border-radius:8px;color:#5745c7;box-shadow:0 1px 4px #20284218}
+body>main>section.hero{margin:16px 0}.hero{display:flex;align-items:center;gap:24px;background:radial-gradient(ellipse at 86% 100%,#156a62,transparent 70%),#132b3e;border-radius:17px;overflow:hidden;color:white;padding-right:26px}
+.hero img{width:188px;height:152px;object-fit:cover}.hero h2{font-size:22px;margin:4px 0}.hero p,.hero a{color:#d5e9eb;font-size:13px}.hero small{color:#9ee8cd;letter-spacing:2px;font-weight:600}.cta{display:grid;gap:10px;justify-items:center;flex-shrink:0}.cta button,.solid{border-radius:10px;padding:11px 20px;background:#aff5d9;color:#0f4538}.cta button{font-size:15px}.solid{background:#5242bf;color:white}
+.grid,.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}article,.sheet,dialog{background:white;border:1px solid #e1e6f1;padding:19px 21px;border-radius:15px;min-width:0}article{display:flex;flex-direction:column}article p{flex:1;margin:6px 0 18px}article a{border-top:1px solid #eff0f6;padding-top:12px}.tag{color:var(--c);font-weight:bold;font-size:12px;margin-bottom:8px}.metrics article{padding:15px 20px}.metrics b{font:700 28px/1.45 system-ui;letter-spacing:-.7px}.metrics span{font-size:13px;color:#495570}.metrics span:before,.dot{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:7px}
+.panels{grid-template-columns:1.45fr 1fr}.chart{height:172px;display:flex;align-items:stretch;gap:5px;background:repeating-linear-gradient(to top,transparent,transparent 37px,#edf0f7 37px,#edf0f7 38px);margin-top:10px}.bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 1px;font-size:11px;position:relative}.bar:hover,.bar.chosen{background:#eceaff;border-radius:7px}.bar i{background:linear-gradient(#9486f4,#5b4bd8);width:min(65%,36px);min-height:2px;border-radius:6px 6px 2px 2px}.bar small{font-size:11px;white-space:nowrap;height:21px}.bar b{font-size:11px}.dialbox{display:flex;align-items:center;justify-content:space-evenly;gap:18px;min-height:182px}.dial{width:145px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#eef0f7}.dial div{width:76%;aspect-ratio:1;background:white;border-radius:50%;display:grid;align-content:center;text-align:center}.dial b{font:700 26px system-ui}#legend{flex:1;max-width:190px}#legend button{display:flex;width:100%;align-items:center;color:#43506b;font-size:13px;white-space:nowrap;padding:6px;border-radius:6px}#legend button:hover,#legend .chosen{background:#eef0ff}.record{border-top:1px solid #edf0f6;padding:12px 0}.record a:first-child{flex:1;color:#273455;min-width:130px;overflow-wrap:anywhere}.record a:hover{text-decoration:underline}.badge{font-size:12px;padding:3px 9px;border-radius:7px;background:color-mix(in srgb,var(--c) 11%,white);color:var(--c);font-weight:600}.sheet .line{margin-bottom:8px}#recent p{margin:18px 0}#more{margin:8px 0}.line select{padding:7px 10px;background:white;border:1px solid #dce2ee;border-radius:8px;color:#47506b}#alert{color:#ad401f}
+dialog{width:min(660px,94vw);padding:26px;color:inherit;box-shadow:0 24px 80px #19264a44}dialog::backdrop{background:#0e193299;backdrop-filter:blur(4px)}dialog p{margin:10px 0}progress{width:100%;height:10px;accent-color:#6554d7}.steps{margin:15px 0;background:#f6f8fc;border-radius:13px;padding:16px}.steps .line{gap:6px}.steps span{font-size:12px;color:#69758d}.steps .passed{color:#067763}.steps .active{color:#523fd6;font-weight:bold}#track{margin:12px 0}.error{color:#ae4327}
+@media(max-width:1150px){.panels{grid-template-columns:1fr 1fr}.hero img{width:130px}.hero{gap:16px}.hero h2{font-size:18px}.hero p{font-size:12px}.dial{width:117px}}
+@media(max-width:800px){body>main>section.hero{display:grid;padding:17px;margin:14px 0}.panels,.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr);gap:8px}.hero{padding:17px;display:grid;grid-template-columns:80px 1fr}.hero img{width:80px;height:98px;border-radius:10px}.cta{grid-column:span 2;display:flex;margin:auto;flex-wrap:wrap}.cta button{padding:8px 12px}.hero small{letter-spacing:0}.metrics article,.sheet{padding:13px}.metrics b{font-size:22px}.chart{gap:2px}.hero h2{font-size:16px}.record{gap:8px}.bar small{font-size:9px}.switch button{padding:6px 10px}.dialbox{gap:10px}}
+</style>
+<main>
+<div class=line><div><h1>运营概览</h1><small id=range>本机数据 · 含演示记录</small></div>
+<div class="switch push" id=days><button data-n=7 aria-pressed=true>近 7 天</button><button data-n=14>14 天</button><button data-n=30>30 天</button></div><button id=reload>↻ 刷新</button></div>
+<div role=alert id=alert></div>
+<section class=hero><img src="/cases/bag-b.jpg" alt="绿色通勤保温包"><div><small>SHOPEE BR　 /　离线演示</small><h2>12 L 保温包 · 从选图到上架质检</h2><p>预制 AI 图与葡语文案 · 保存示例商品，运行两版任务并对比评分</p></div>
+<div class="cta push"><button id=tour>▶　 一键演示</button><a href="/product?case=bag">查看商品案例 →</a></div></section>
+<div id=track hidden></div>
+<div id=metrics class="grid metrics"></div>
+<div class=panels>
+<section class=sheet><div class=line><h2>商品处理趋势</h2><small>按提交日 · 点击查看任务</small></div><div class=chart id=chart></div></section>
+<section class=sheet><div class=line><h2>任务状态</h2><a href="/monitor">执行监控 ↗</a></div>
+<div class=dialbox><div class=dial id=dial><div><b id=sum>—</b><small>提交任务</small></div></div><div id=legend></div></div></section>
+</div>
+<section class=sheet><div class=line><h2 id=listTitle>近期任务</h2><button id=reset hidden>清除筛选</button><select aria-label="任务状态" id=filter></select><a href="/history">执行历史 ↗</a></div><div id=recent>读取中…</div><button id=more hidden>显示更多</button></section>
+<section style="margin-top:24px"><div class=line><h2>演示工作流</h2><small>每次新建独立示例项目 · 预装 3 件商品 · 默认本地运行</small></div>
+<div class=grid>
+<article style="--c:#5444cf"><span class=tag>01　批量处理</span><h3>巴西站新品素材</h3><p>打开画布，点击后台运行。观察两个创意分支并行执行，到历史页下载 ZIP。示例缺少主图，质检会提示复核。</p><a id=batch href="/?demo=batch">新建上架素材流程　→</a></article>
+<article style="--c:#00846e"><span class=tag>02　Agent 与记忆</span><h3>商品运营助手</h3><p>用定价和文案工具生成摘要。在同一项目连续提交两次，查看 Agent 的工具记录及上轮商品记忆。</p><a id=agent href="/?demo=agent">新建智能助手流程　→</a></article>
+<article style="--c:#b55b27"><span class=tag>03　故障恢复</span><h3>单件失败，断点续跑</h3><p>第二件商品预设了无效售价。后台运行后在执行历史选择「从断点续跑」，修正为 {"price":129}，查看复用步骤。</p><a id=repair href="/?demo=repair">新建异常示例　→</a></article>
+</div></section>
+
+</main>
+<dialog id=walk aria-labelledby=walkTitle><div class=line><h2 id=walkTitle>两版素材生成进度</h2><button id=close>收起 ×</button></div>
+<p>本机队列依次处理 A、B 两个任务，收起后继续执行。</p>
+<div id=steps aria-live=polite></div><div id=notice role=status></div></dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById(id)
+const el=(t,d,s='',c='')=>{let n=document.createElement(t);n.textContent=s;n.className=c;d.append(n);return n}
+const link=(d,s,h,c)=>{let a=el('a',d,s,c);a.href=h;return a}
+const groups=[
+ ['完成','#067968',['完成']],['需复核','#ad600d',['需复核']],
+ ['异常','#bf424b',['失败','部分失败','中断']],['进行中','#5b4bd8',['运行中','待确认','排队中','停止中']],['其他','#64748b',[]]]
+const group=r=>groups.find(g=>g[2].includes(r.status))||groups[4]
+let days=7,day='',data,limit=5,version=0,tracking=false,timer
+function api(op,params={}){
+ if(op==='dashboard')return EP.api('/dashboard?days='+params.days)
+ if(op==='launch')return EP.api('/demos','POST',{})
+ return EP.api('/demos/'+params.pair.join('/'))
+}
+if(!EP.admin){
+ document.getElementById('batch').closest('section').hidden=true
+ for(let a of document.querySelectorAll('main a[href="/history"],main a[href="/monitor"]')){a.href='/runs';a.textContent='任务进度 ↗'}
+}
+if(!EP.write){$('tour').hidden=true;document.querySelector('.hero p').textContent='只读模式 · 浏览已运行的案例和评分'}
+$('filter').add(new Option('全部状态',''))
+for(let [s] of groups)$('filter').add(new Option(s,s))
+function draw(){
+ let {rows,days:dates,assets,cost,calls,unknown}=data
+ $('range').textContent=dates[0]+' — '+dates.at(-1)+'　 本机数据 · 含演示记录'
+ $('metrics').replaceChildren()
+ const count=g=>rows.filter(r=>group(r)===g).length
+ const units=rs=>rs.reduce((n,r)=>n+r.units,0)
+ const money=cost>0&&cost<.01?'< $0.01':'$'+cost.toFixed(2)
+ for(let [label,v,sub,color] of [
+ ['商品处理件次',units(rows),rows.length+' 个任务 · 含重复提交','#5b4bd8'],
+ ['入库素材包',assets.package||0,(assets.image||0)+' 张输出图 · 按内容去重','#11937d'],
+ ['需复核任务',count(groups[1]),count(groups[2])+' 个异常 · '+rows.reduce((n,r)=>n+r.retries,0)+' 次重试','#c87a19'],
+ ['已计价 AI 费用',money,calls+' 次调用（含前台） · '+unknown+' 次未计价','#4081cb']]){
+ let a=el('article',$('metrics'));a.style.setProperty('--c',color);el('span',a,label);el('b',a,v);el('small',a,sub)
+ }
+ $('chart').replaceChildren()
+ let values=dates.map(d=>units(rows.filter(r=>r.day===d))),peak=Math.max(1,...values)
+ dates.forEach((d,i)=>{
+ let n=values[i],b=el('button',$('chart'),'','bar')
+ b.dataset.date=d;b.title=d+' · '+n+' 件次';b.setAttribute('aria-label',b.title)
+ el('b',b,n||'');el('i',b).style.height=(n/peak*70)+'%'
+ el('small',b,days===7||(i%Math.ceil(days/6)===0&&i<days-2)||i===days-1?d.slice(5).replace('-','/'):'')
+ b.onclick=()=>{day=day===d?'':d;$('filter').value='';list()}
+ })
+ let parts=[],pos=0
+ $('sum').textContent=rows.length;$('legend').replaceChildren()
+ for(let g of groups){
+ let n=count(g),b=el('button',$('legend'));b.dataset.status=g[0];b.style.setProperty('--c',g[1])
+ el('i',b,'','dot');el('span',b,g[0]);el('b',b,n,'push')
+ b.onclick=()=>{day='';$('filter').value=$('filter').value===g[0]?'':g[0];list()}
+ let end=pos+100*n/(rows.length||1);if(n)parts.push(g[1]+' '+pos+'% '+end+'%');pos=end
+ }
+ $('dial').style.background=parts.length?'conic-gradient('+parts.join(',')+')':'#eef0f7'
+ list()
+}
+function list(expand=false){
+ if(!data)return
+ let status=$('filter').value,box=$('recent')
+ if(!expand)limit=5
+ box.replaceChildren()
+ let rows=data.rows.filter(r=>(!status||group(r)[0]===status)&&(!day||r.day===day))
+ for(let b of $('legend').children)b.classList.toggle('chosen',status===b.dataset.status)
+ for(let b of $('chart').children)b.classList.toggle('chosen',day===b.dataset.date)
+ $('listTitle').textContent=(day||'近期任务')+' · '+rows.length
+ $('reset').hidden=!day&&!status
+ for(let r of rows.slice(0,limit)){
+ let d=el('div',box,'','record')
+ link(d,r.title,EP.run(r.id))
+ el('small',d,r.units+' 件次　'+new Date(r.created).toLocaleString())
+ el('span',d,r.status,'badge').style.setProperty('--c',group(r)[1])
+ if(r.ended&&r.units===1&&r.saved)link(d,'查看评分','/product?id='+encodeURIComponent(r.project)+'&left='+r.id+'#compare')
+ else link(d,r.ended?'执行详情':'实时进度',r.ended||!EP.admin?EP.run(r.id):'/live?id='+r.id)
+ }
+ if(!rows.length)el('p',box,day||status?'没有符合筛选条件的任务。':'还没有任务。点击「一键演示」生成首批记录。')
+ $('more').hidden=limit>=rows.length
+}
+$('more').onclick=()=>{limit+=10;list(true)}
+$('filter').onchange=()=>list()
+$('reset').onclick=()=>{day=$('filter').value='';list()}
+async function refresh(){
+ const token=++version
+ try{
+ let d=await api('dashboard',{days})
+ if(version!==token)return
+ data=d;$('alert').textContent='';draw()
+ if(!tracking)resume(data.demo)
+ }catch(e){$('alert').textContent=e.message}
+}
+$('reload').onclick=refresh
+for(let b of $('days').children)b.onclick=()=>{
+ days=+b.dataset.n;day=''
+ for(let c of $('days').children)c.setAttribute('aria-pressed',c===b)
+ refresh()
+}
+const done=rows=>rows.every(r=>r.ended)
+const good=rows=>rows.every(r=>['完成','需复核'].includes(r.status))
+const target=rows=>'/product?case=bag&left='+rows[0].id+'&right='+rows[1].id+'#compare'
+function resume(rows){
+ if(!rows.length)return
+ let t=$('track');t.hidden=false;t.replaceChildren()
+ if(done(rows)){
+ if(good(rows))link(t,'上次演示 · 打开两版评分与素材包 →',target(rows))
+ else link(t,'上次演示未全部完成 · 查看执行历史 →',EP.admin?'/history':'/runs')
+ }else{
+ el('button',t,'演示执行中 · 查看进度').onclick=()=>$('walk').showModal()
+ if(!tracking)follow(rows,false)
+ }
+}
+function paint(rows){
+ $('steps').replaceChildren()
+ for(let r of rows){
+ let d=el('div',$('steps'),'','steps'),line=el('div',d,'','line')
+ el('b',line,r.title);link(line,r.status+' ↗',EP.admin?'/live?id='+r.id:EP.run(r.id),'push')
+ let p=el('progress',d);p.max=r.steps.length;p.value=r.steps.filter(s=>s.end).length
+ let items=el('div',d,'','line')
+ for(let s of r.steps){
+ let failed=['失败','阻塞','已取消','中断'].includes(s.status)
+ let n=el('span',items,(failed?'× ':s.end?'✓ ':s.status==='运行中'?'● ':'')+s.title,failed?'error':s.end?'passed':s.status==='运行中'?'active':'');n.title=s.status
+ }
+ }
+}
+function failure(e){
+ tracking=false;$('tour').disabled=false;$('notice').textContent=e.message;$('alert').textContent=e.message+'　刷新可查看执行状态。'
+}
+async function follow(rows,auto){
+ tracking=true;$('tour').disabled=true
+ try{
+ if(rows.length!==2)throw Error('无法读取本次演示')
+ paint(rows)
+ if(!done(rows)){
+ resume(rows)
+ timer=setTimeout(async()=>{try{await follow(await api('progress',{pair:rows.map(x=>x.id)}),auto)}catch(e){failure(e)}},500)
+ return
+ }
+ tracking=false;$('tour').disabled=false;resume(rows);$('notice').replaceChildren()
+ if(good(rows)){
+ link($('notice'),'打开两版商品评分 →',target(rows),'solid')
+ if(auto&&$('walk').open){location.assign(target(rows));return}
+ }else link($('notice'),'任务异常或已取消，查看执行历史 →',EP.admin?'/history':'/runs')
+ refresh()
+ }catch(e){failure(e)}
+}
+$('tour').onclick=async()=>{
+ if(tracking)return
+ $('tour').disabled=tracking=true;$('steps').replaceChildren();$('notice').textContent='正在提交本地任务…';$('walk').showModal()
+ try{let runs=await api('launch');$('notice').textContent='完成后自动打开评分对比';await follow(runs,true)}catch(e){failure(e)}
+}
+$('close').onclick=()=>$('walk').close()
+window.onpagehide=()=>{clearTimeout(timer);tracking=false}
+window.onpageshow=()=>{if($('walk').open)$('walk').close();$('tour').disabled=false;refresh()}
+})()
+</script></html>
+

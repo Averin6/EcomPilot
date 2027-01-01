@@ -1,0 +1,37 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>接口文档 · EcomPilot</title>
+<style>*{box-sizing:border-box}h1,h2{margin:0}a{color:#5142c7;text-decoration:none}p,small{color:#63718b}section,details{border:1px solid #dde3ef;border-radius:12px;padding:16px 20px;background:white;margin:10px 0}section{margin:18px 0}pre{color:#d1e3fa;background:#182441;border-radius:10px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap}summary b{background:#e2f6ef;color:#006851;padding:5px 9px;min-width:66px;text-align:center;border-radius:7px;font-size:12px}summary code{font-size:14px;overflow-wrap:anywhere}summary small{margin-left:auto}input,button{padding:10px 14px;border-radius:9px;border:1px solid #dce0ed;background:white;font:inherit;max-width:100%}input{width:390px}button{background:#5749cd;color:white;cursor:pointer}#output{max-height:340px;overflow:auto}.top{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.top a{margin-left:auto}</style>
+<main><div class=top><h1>REST API　v1</h1><a href="/api/v1/openapi.json" download="ecompilot-openapi.json">↓ 下载 OpenAPI 3.1</a></div>
+<section><b id=base></b><p>网页登录使用 HttpOnly 会话 Cookie。脚本客户端用 POST /tokens 交换令牌，再携带 Authorization: Bearer &lt;JWT&gt;。令牌有效期 8 小时，服务重启或会话撤销后需重新登录。所有写入正文使用 application/json。</p>
+<pre>GET /api/v1/dashboard?days=7
+GET /api/v1/products
+POST /api/v1/products
+{"sku":"BR-007","name":"Bolsa térmica","spec":"Capacidade: 12 L","price":129.9,"cost":48}
+PATCH /api/v1/products/{pid}
+{"version":1,"price":139.9}</pre>
+<p>成功返回 {"data": ...}，OpenAPI 定义直接返回 JSON。失败返回 {"status": 403, "error": "当前角色无操作权限"}。</p>
+<small>400 请求格式　401 未登录或会话失效　403 无权限　404 记录不存在　409 版本冲突　422 校验失败　429 请求过多</small></section>
+<div class=top><input type=search id=search placeholder="按路径、方法或业务名称查找"><small id=count></small></div><div id=endpoints></div></main>
+<script>
+const $=k=>document.getElementById(k)
+$('base').textContent=location.origin+'/api/v1'
+const el=(parent,tag,txt='')=>{let e=document.createElement(tag);e.textContent=txt;parent.append(e);return e}
+async function load(){
+ const spec=await EP.api('/openapi.json')
+ for(let [path,methods] of Object.entries(spec.paths))for(let [verb,op] of Object.entries(methods)){
+ let row=el($('endpoints'),'details'),s=el(row,'summary'),roles=op['x-roles']
+ let badge=el(s,'b',verb.toUpperCase())
+ if(verb!=='get')badge.style.cssText='color:#5646bc;background:#efedff'
+ el(s,'code',path);el(s,'span',op.summary);el(s,'small',roles.map(x=>({admin:'管理员',viewer:'只读',operator:'运营'}[x])).join(' / ')||'无需登录')
+ let fields=op.requestBody?.content['application/json'].schema
+ el(row,'p','成功状态码 '+Object.keys(op.responses)[0]+'　'+op.parameters.map(p=>p.name+' · '+p.in+(p.schema.enum?' ('+p.schema.enum.join(' / ')+')':'')).join('　'))
+ if(fields)el(row,'pre',Object.entries(fields.properties).map(([k,v])=>k+(fields.required.includes(k)?' *':'')+'　'+v.type+(v.enum?'　'+v.enum.join(' | '):'')+(v.minLength?'　'+v.minLength+'–'+v.maxLength:'')).join('\n'))
+ if(verb==='get'&&!path.includes('{')&&path!='/openapi.json'&&(!roles.length||roles.includes(EP.user.role))){
+ let btn=el(row,'button','发送 GET 请求'),out=el(row,'pre');out.hidden=true;out.style.cssText='max-height:340px;overflow:auto'
+ btn.onclick=async()=>{out.hidden=false;try{out.textContent=JSON.stringify({data:await EP.api(path)},null,2)}catch(e){out.textContent=e.message}}
+ }
+ }
+ $('search').oninput=()=>{let n=0;for(let row of $('endpoints').children){row.hidden=!row.firstChild.textContent.toLowerCase().includes($('search').value.toLowerCase());if(!row.hidden)n++}$('count').textContent=n+' 个接口'}
+ $('search').oninput()
+}
+load().catch(e=>$('count').textContent=e.message)
+</script></html>
