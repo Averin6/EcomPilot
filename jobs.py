@@ -121,6 +121,7 @@ def perform(run,n,v,photo,images,auth,options):
     return out,pics,archive,label
 
 DDL="""
+CREATE TABLE IF NOT EXISTS review_events(job TEXT,idx INTEGER,node TEXT,seq INTEGER,state TEXT,payload BLOB,PRIMARY KEY(job,idx,node,seq));
 CREATE TABLE IF NOT EXISTS case_pairs(a TEXT PRIMARY KEY,b TEXT UNIQUE);
 CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,project TEXT,title TEXT,status TEXT,created INTEGER,started INTEGER,ended INTEGER,total INTEGER,workers INTEGER,detail TEXT DEFAULT '',snapshot BLOB,external INTEGER);
 CREATE TABLE IF NOT EXISTS stages(job TEXT,idx INTEGER,node TEXT,sku TEXT,title TEXT,status TEXT,start INTEGER,end INTEGER,ins BLOB,outs BLOB,err TEXT DEFAULT '',PRIMARY KEY(job,idx,node));
@@ -156,10 +157,16 @@ class Queue(automation.Extensions):
                 (SELECT count(*) FROM meter WHERE job=jobs.id AND usd IS NULL) unknown,
                 (SELECT count(*) FROM stages WHERE job=id AND status NOT IN ('等待','待确认','运行中')) done,
                 (SELECT count(*) FROM stages WHERE job=id AND status='运行中') active
+                ,(SELECT count(*) FROM review_events WHERE job=jobs.id) reviewCount,
+                (SELECT MIN(CASE COALESCE((SELECT state FROM review_events ev
+                    WHERE ev.job=st.job AND ev.idx=st.idx AND ev.node=st.node ORDER BY seq DESC LIMIT 1),'')
+                    WHEN '驳回修改' THEN 1 WHEN '复核通过' THEN 3 ELSE 2 END)
+                 FROM stages st WHERE st.job=jobs.id AND st.status='需复核') reviewLevel
                 FROM jobs ORDER BY created DESC LIMIT 300""")]
             row=c.execute("SELECT status FROM jobs WHERE id=?",(jid,)).fetchone()
             if not row:raise ValueError('任务不存在')
-            if op=='detail':return [dict(r) for r in c.execute("""SELECT idx,node,sku,title,status,start,end,err,(SELECT count(*) FROM attempts t WHERE t.job=s.job AND t.idx=s.idx AND t.node=s.node AND num>1) retries,EXISTS(SELECT 1 FROM reused r WHERE r.job=s.job AND r.idx=s.idx AND r.node=s.node) reused,
+            if op=='detail':return [dict(r) for r in c.execute("""SELECT idx,node,sku,title,status,start,end,err,
+                (SELECT state FROM review_events e WHERE e.job=s.job AND e.idx=s.idx AND e.node=s.node ORDER BY seq DESC LIMIT 1) reviewState,(SELECT count(*) FROM attempts t WHERE t.job=s.job AND t.idx=s.idx AND t.node=s.node AND num>1) retries,EXISTS(SELECT 1 FROM reused r WHERE r.job=s.job AND r.idx=s.idx AND r.node=s.node) reused,
                 (SELECT sum(usd) FROM meter m WHERE m.job=s.job AND m.idx=s.idx AND m.node=s.node) usd FROM stages s WHERE job=? ORDER BY idx,rowid""",(jid,))]
             if op=='stage':
                 r=c.execute('SELECT ins,outs FROM stages WHERE job=? AND idx=? AND node=?',(jid,d['idx'],d['node'])).fetchone()
@@ -296,7 +303,10 @@ class Queue(automation.Extensions):
                         if a in handlers:return '异常分流',dict(data={'errorMessage':err,'errorNode':a},pics=[],file=None),err,stamp()
                         return '失败',{},err,stamp()
                     if num>1:operations.attempt(jid,i,a,num)
-                    return label,dict(data=out,pics=imgs,file=archive),'',stamp()
+                    result=dict(data=out,pics=imgs,file=archive)
+                    if runtime['k']==8:
+                        result['reviewImage']=pics[0] if pics else ''
+                    return label,result,'',stamp()
             finally:billing.scope.reset(ctx)
         # Alternate between products so that independent branches can start early.
         pending={(i,a):None for i in range(len(rows)) for a in order if states[i,a]=='等待'}

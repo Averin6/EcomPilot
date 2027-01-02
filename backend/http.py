@@ -164,6 +164,12 @@ class Handler(BaseHTTPRequestHandler):
             elif type(data.get('step'))==int:
                 self.action='工作台步骤 '+str(data['step'])[:4]
             self.target=data.get('id','')
+            if op=='review' and data.get('step')==24:
+                from . import review
+                self.queue()
+                self.action='商品质检复核'
+                value=review.api(data,user['username'])
+                return self.reply(200,json.dumps({'data':value}).encode())
             with tempfile.TemporaryDirectory() as tmp:
                 value={'data':run(data,Path(tmp))}
 

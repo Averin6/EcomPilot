@@ -15,6 +15,9 @@ CREATE TABLE IF NOT EXISTS jobs (
  id CHAR(32) PRIMARY KEY,project VARCHAR(191),title TEXT,status VARCHAR(32),created BIGINT,started BIGINT,
  ended BIGINT,total INT,workers INT,detail VARCHAR(1024) DEFAULT '',snapshot LONGBLOB,external INT,
  rowid BIGINT UNIQUE AUTO_INCREMENT INVISIBLE, INDEX(status,created),INDEX(project,created),INDEX(created));
+CREATE TABLE IF NOT EXISTS review_events (
+ job CHAR(32),idx INT,node VARCHAR(191),seq INT,state VARCHAR(32),payload LONGBLOB,
+ PRIMARY KEY(job,idx,node,seq));
 CREATE TABLE IF NOT EXISTS stages (
  job CHAR(32),idx INT,node VARCHAR(191),sku VARCHAR(191),title TEXT,status VARCHAR(32),start BIGINT,end BIGINT,
  ins LONGBLOB,outs LONGBLOB,err TEXT DEFAULT (''),rowid BIGINT UNIQUE AUTO_INCREMENT INVISIBLE,

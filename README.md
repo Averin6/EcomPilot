@@ -1,8 +1,8 @@
 # EcomPilot · 跨境商品运营工作台
 
-从一份商品资料出发，编排定价、葡语文案、主图和视频分镜，比较两个版本的质检结果，并导出按 SKU 组织的素材包。
+从一份商品资料出发，编排定价、葡语文案、主图和视频分镜，比较两个版本的质检结果。运营人员可以驳回不合格的主图，替换后重新质检，再导出审核版素材包。
 
-[快速开始](#快速开始) · [系统架构](#系统架构) · [数据库 ER 图](docs/database.md) · [接口与权限](后端与接口指南.md) · [部署与验收](部署与验收.md)
+[快速开始](#快速开始) · [人工审核演示](#人工审核演示) · [系统架构](#系统架构) · [数据库 ER 图](docs/database.md) · [接口与权限](后端与接口指南.md) · [部署与验收](部署与验收.md)
 
 ![本机运营概览与演示入口](docs/screens/dashboard.png)
 
@@ -37,6 +37,19 @@ docker compose --env-file .env.compose up --build --wait
 
 ![商品质量评分与主图对比](docs/screens/quality.png)
 
+## 人工审核演示
+
+以管理员身份完成上面的保温包演示。B 方案使用办公室场景图，未通过本地白底检查。即使工作流的七个节点都已运行，系统仍会阻止直接通过复核。
+
+1. 打开 **执行历史**，选择 **巴西保温包 B · 办公室通勤**，点击 **商品复核**。
+2. 查看主图和质检报告。填写「请将场景图换成白底主图」，点击 **驳回修改**。
+3. 点击 **使用案例 A 白底图**。预览新图后，按需修改文案或配音稿。
+4. 填写修改说明，点击 **重新质检**。系统只运行本地检查，状态回到 **待复核**。
+5. 对照原始报告和新报告。确认没有未通过项后，填写审核意见，点击 **复核通过**。
+6. 点击 **下载审核版 ZIP**，检查主图、文案和 `qa.txt`。重新打开 **审核记录**，可以查看每次操作的时间、操作人和意见。
+
+每件商品的每个质检节点分别保存审核记录。原任务保留初次执行报告和原始 ZIP。若其他人已提交新意见，旧页面提交时会收到 HTTP 409。重新打开审核窗口即可查看最新记录。
+
 ## 系统架构
 
 ~~~mermaid
@@ -49,6 +62,8 @@ flowchart TB
     A --> K[管理员工作台兼容接口]
     R --> Q[后台任务队列]
     W --> Q
+    K --> V[商品复核与重新质检]
+    V --> J[按商品和质检节点追加审核记录]
     K --> Q
     T[定时调度] --> Q
     Q --> E[DAG 引擎 · 任务内并行 / 重试 / 断点续跑]
@@ -83,9 +98,16 @@ python -m pip install patchright==1.64.4
 python auth_test.py
 python showcase_test.py
 python operations_test.py
+python review_test.py
 ~~~
 
-浏览器回归需 Windows、Edge 和 SQLite 默认模式。测试使用临时数据库。测试工作目录 .test-work 已加入忽略列表。专用 MySQL 集成测试见 [infra_test.py](infra_test.py)，只使用独立测试库。
+浏览器回归使用 Windows 和 Edge，默认在临时 SQLite 数据库中运行。测试工作目录 .test-work 已加入忽略列表。专用 MySQL 集成测试见 [infra_test.py](infra_test.py)，只使用独立测试库。
+
+### 在 MySQL 上验证人工审核
+
+[审核回归脚本](review_test.py) 已在 Windows、Edge 和 MySQL 8.4.10 上通过。测试覆盖驳回、替换主图、修改文案、重新质检、复核通过、刷新后读取记录和检查 ZIP 内容。测试还会验证未通过项无法直接放行，过期提交不会覆盖新记录。
+
+仅使用可丢弃的空库。脚本会创建管理员、任务和审核记录，运行后保留 MySQL 数据。将 `EP_DB` 设为 `mysql`，将 `EP_MYSQL_DB` 设为以 `ep_test_` 开头的库名。通过环境变量设置 `EP_MYSQL_HOST`、`EP_MYSQL_PORT`、`EP_MYSQL_USER` 和 `EP_MYSQL_PASSWORD`，再运行 `python review_test.py`。这项测试无需 Redis 或 AI 密钥。
 
 [GitHub Actions 配置](.github/workflows/ci.yml) 在推送、拉取请求及手动触发时运行 Windows 单元与浏览器测试，以及 Linux Compose 构建和健康检查。配置文件须位于 GitHub 仓库根目录下的 .github/workflows。
 
